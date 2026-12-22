@@ -919,11 +919,43 @@
       const ctx = document.getElementById('cost-donut-chart');
       if (!ctx) return;
 
+      const grandTotalChart = chartData.reduce((a, b) => a + b, 0);
+      const getPct = (val) => grandTotalChart > 0 ? Math.round((val / grandTotalChart) * 100) : 0;
+
+      const labelNames = ['Bahan Baku / HPP', 'Energi & Operasional', 'Tenaga Kerja & Lainnya'];
+      const labelsWithPct = labelNames.map((name, i) => `${name} (${getPct(chartData[i])}%)`);
+
+      // Plugin inline untuk menggambar persentase di dalam irisan donat
+      const pctLabelPlugin = {
+        id: 'pctLabelPlugin',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          const dataset = chart.data.datasets[0];
+          const total = dataset.data.reduce((a, b) => a + b, 0);
+          if (total <= 0) return;
+
+          ctx.save();
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          chart.getDatasetMeta(0).data.forEach((arc, i) => {
+            const pct = Math.round((dataset.data[i] / total) * 100);
+            if (pct < 5) return; // Sembunyikan jika irisan terlalu kecil (<5%) agar tidak menumpuk
+            const pos = arc.tooltipPosition();
+            ctx.fillText(`${pct}%`, pos.x, pos.y);
+          });
+          ctx.restore();
+        }
+      };
+
       if (!costChart) {
         costChart = new Chart(ctx, {
           type: 'doughnut',
+          plugins: [pctLabelPlugin],
           data: {
-            labels: ['Bahan Baku / HPP', 'Energi & Operasional', 'Tenaga Kerja & Lainnya'],
+            labels: labelsWithPct,
             datasets: [{
               data: chartData,
               backgroundColor: ['#059669', '#d97706', '#4f46e5'],
@@ -934,18 +966,25 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '62%',
+            cutout: '58%',
             plugins: {
               legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 12 } } },
-              tooltip: { callbacks: { label: (context) => `${context.label}: ${formatRp(context.raw)}` } }
+              tooltip: {
+                callbacks: {
+                  label: (context) => {
+                    const pct = getPct(context.raw);
+                    return `${labelNames[context.dataIndex]}: ${formatRp(context.raw)} (${pct}%)`;
+                  }
+                }
+              }
             }
           }
         });
       } else {
+        costChart.data.labels = labelsWithPct;
         costChart.data.datasets[0].data = chartData;
         costChart.update('none');
       }
-    }
 
     async function runAnalysis(forceRefresh = false) {
       appState.kategori = getActiveCategoryFromDOM();
