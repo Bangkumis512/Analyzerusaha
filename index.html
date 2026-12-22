@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IFA Cost Analyzer — Analisis Kebutuhan & Pengeluaran UMKM</title>
+  <!-- TailwindCSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      input[type="number"], input[type="text"], select {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        appearance: none;
+        -moz-appearance: textfield;
+      }
+      input::-webkit-outer-spin-button,
+      input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+  <!-- Header -->
+  <header class="bg-emerald-700 text-white shadow-sm no-print">
+    <div class="max-w-5xl mx-auto px-4 py-4 sm:py-5 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2">
+          <svg class="w-6 h-6 text-emerald-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          IFA Cost Analyzer
+        </h1>
+        <p class="text-xs sm:text-sm text-emerald-100 mt-0.5">
+          Checklist Verifikasi Modal Kerja (HPP) &amp; Pengeluaran UMKM
+        </p>
+      </div>
+      <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-800/70 text-emerald-100 border border-emerald-500/40">
+        Individual Financing Analyst
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Offline / Fallback Banner -->
+    <div id="offline-banner" role="status" aria-live="polite"
+      class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 flex items-start gap-3">
+      <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
+      </svg>
+      <div>
+        <strong class="font-semibold">Mode Offline / Template Lokal:</strong>
+        <span id="offline-reason">Server AI belum terhubung. Menampilkan estimasi template standar yang tetap bisa Anda edit sesuai kondisi lapangan.</span>
+      </div>
+    </div>
+
+    <!-- Form Input -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <h2 class="text-base font-semibold text-slate-800">1. Profil Usaha Calon Nasabah</h2>
+        <div class="flex flex-wrap gap-2">
+          <span class="text-xs text-slate-500 self-center mr-1">Preset cepat:</span>
+          <button type="button" data-preset="tempe"
+            class="min-h-[36px] px-3 py-1 text-xs font-medium rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+            Produksi Tempe
+          </button>
+          <button type="button" data-preset="sembako"
+            class="min-h-[36px] px-3 py-1 text-xs font-medium rounded-full bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition">
+            Warung Sembako
+          </button>
+          <button type="button" data-preset="laundry"
+            class="min-h-[36px] px-3 py-1 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+            Laundry Kiloan
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-4" id="category-tabs">
+        <button type="button" data-category="Produksi"
+          class="cat-btn min-h-[44px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition border-emerald-600 bg-emerald-50 text-emerald-800">
+          Produksi
+        </button>
+        <button type="button" data-category="Perdagangan"
+          class="cat-btn min-h-[44px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+          Perdagangan
+        </button>
+        <button type="button" data-category="Jasa"
+          class="cat-btn min-h-[44px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+          Jasa
+        </button>
+      </div>
+
+      <form id="analyze-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <div class="sm:col-span-6">
+          <label for="input-nama-usaha" class="block text-xs font-medium text-slate-600 mb-1">
+            Nama / Jenis Usaha Spesifik
+          </label>
+          <input id="input-nama-usaha" type="text" required value="Produksi Tempe"
+            placeholder="Contoh: Produksi Tempe, Tukang Cukur, Warung Kopi"
+            class="w-full min-h-[44px] px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+        </div>
+        <div class="sm:col-span-3">
+          <label for="input-skala" class="block text-xs font-medium text-slate-600 mb-1">
+            Skala Usaha
+          </label>
+          <select id="input-skala"
+            class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+            <option value="Mikro (Rumahan)">Mikro (Rumahan)</option>
+            <option value="Kecil">Kecil</option>
+            <option value="Menengah">Menengah</option>
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <label for="input-periode" class="block text-xs font-medium text-slate-600 mb-1">
+            Periode Analisis
+          </label>
+          <select id="input-periode"
+            class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+            <option value="Harian">Harian</option>
+            <option value="Mingguan">Mingguan</option>
+            <option value="Bulanan" selected>Bulanan</option>
+          </select>
+        </div>
+
+        <!-- Kode Akses Tim dengan Tombol Show/Hide (Ikon Mata) -->
+        <div class="sm:col-span-12">
+          <label for="input-team-code" class="block text-xs font-medium text-slate-600 mb-1">
+            Kode Akses Tim (Wajib untuk Mode AI Live)
+          </label>
+          <div class="relative w-full sm:max-w-xs">
+            <input id="input-team-code" type="password" autocomplete="off"
+              placeholder="Masukkan TEAM_ACCESS_CODE"
+              class="w-full min-h-[44px] pl-3.5 pr-12 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+            <button type="button" id="btn-toggle-code" aria-label="Tampilkan atau sembunyikan kode akses"
+              class="absolute right-0 top-0 h-full w-11 flex items-center justify-center text-slate-500 hover:text-slate-800 transition">
+              <svg id="icon-eye-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="icon-eye-closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sm:col-span-12 pt-1">
+          <button type="submit" id="btn-analyze"
+            class="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+            <span>Analisis Kebutuhan &amp; Pengeluaran</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Loading Skeleton -->
+    <section id="ai-loading-skeleton" class="hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="h-24 bg-slate-200 animate-pulse rounded-2xl"></div>
+        <div class="h-24 bg-slate-200 animate-pulse rounded-2xl"></div>
+        <div class="h-24 bg-slate-200 animate-pulse rounded-2xl"></div>
+      </div>
+      <div class="h-64 bg-slate-200 animate-pulse rounded-2xl"></div>
+    </section>
+
+    <!-- Result Wrapper -->
+    <div id="result-wrapper" class="space-y-6">
+
+      <!-- Header Print Summary -->
+      <div class="hidden print:block border-b border-slate-300 pb-3 mb-4">
+        <h2 class="text-xl font-bold text-slate-900">Laporan Verifikasi Biaya Usaha — IFA Cost Analyzer</h2>
+        <p id="print-meta" class="text-sm text-slate-600 mt-1"></p>
+      </div>
+
+      <!-- KPI Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm print-shadow-none">
+          <p class="text-xs font-medium text-slate-600">Total Estimasi Pengeluaran</p>
+          <p id="kpi-total" aria-live="polite"
+            class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">Rp 0</p>
+          <p id="kpi-periode-label" class="text-xs text-slate-500 mt-1">Periode: Bulanan</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm print-shadow-none">
+          <p class="text-xs font-medium text-slate-600">Proporsi HPP vs OPEX</p>
+          <p id="kpi-hpp-ratio" class="text-base sm:text-lg font-bold text-slate-900 mt-1 tabular-nums">0% HPP / 0% OPEX</p>
+          <p class="text-xs text-slate-500 mt-1">Berdasarkan subtotal saat ini</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm print-shadow-none">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-medium text-slate-600">Progres Cek Lapangan</p>
+            <span id="kpi-progress-text" class="text-xs font-semibold text-emerald-700 tabular-nums">0% (0/0)</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-3">
+            <div id="kpi-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Centang item yang sudah terverifikasi</p>
+        </div>
+      </section>
+
+      <!-- Action Bar -->
+      <div class="flex flex-wrap gap-2 no-print">
+        <button type="button" id="btn-export-csv"
+          class="min-h-[44px] px-4 py-2 text-xs sm:text-sm font-medium bg-white border border-slate-300 rounded-xl text-slate-700 hover:bg-slate-50 transition">
+          Export CSV / Excel
+        </button>
+        <button type="button" id="btn-copy-summary"
+          class="min-h-[44px] px-4 py-2 text-xs sm:text-sm font-medium bg-white border border-slate-300 rounded-xl text-slate-700 hover:bg-slate-50 transition">
+          Salin Ringkasan (WA)
+        </button>
+        <button type="button" id="btn-print"
+          class="min-h-[44px] px-4 py-2 text-xs sm:text-sm font-medium bg-slate-800 text-white rounded-xl hover:bg-slate-900 transition">
+          Cetak / Simpan PDF
+        </button>
+      </div>
+
+      <!-- Checklist Container -->
+      <div id="cost-list-container"></div>
+
+      <!-- Analytics: Donut Chart + Verification Questions -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm print-shadow-none">
+          <h3 class="text-sm font-semibold text-slate-800 mb-3">Visualisasi Proporsi Biaya</h3>
+          <div class="relative h-64 w-full">
+            <canvas id="cost-donut-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm print-shadow-none">
+          <h3 class="text-sm font-semibold text-slate-800 mb-2">Ringkasan Karakteristik Usaha</h3>
+          <p id="business-summary" class="text-sm text-slate-600 leading-relaxed mb-4"></p>
+
+          <h4 class="text-sm font-semibold text-slate-800 mb-2">Pertanyaan Verifikasi Wajib IFA</h4>
+          <ul id="ifa-questions-list" class="space-y-2 text-sm text-slate-700 list-disc pl-5"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite"
+    class="fixed bottom-4 right-4 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 text-white text-sm shadow-lg no-print">
+  </div>
+
+  <script>
+    const rupiahFormatter = new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0
+    });
+
+    const formatRp = (val) => rupiahFormatter.format(Math.max(0, Number(val) || 0));
+
+    const escapeHtml = (str = '') =>
+      String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+
+    const CATEGORY_META = {
+      hpp_bahan_baku: {
+        label: 'A. Bahan Baku / HPP (Variable Cost)',
+        color: '#059669',
+        badge: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      },
+      operasional_energi: {
+        label: 'B. Energi, Utilitas & Operasional (OPEX)',
+        color: '#d97706',
+        badge: 'bg-amber-50 text-amber-700 border-amber-200'
+      },
+      tenaga_kerja_lainnya: {
+        label: 'C. Tenaga Kerja & Biaya Lainnya',
+        color: '#4f46e5',
+        badge: 'bg-indigo-50 text-indigo-700 border-indigo-200'
+      }
+    };
+
+    const PRESETS = {
+      tempe: {
+        kategori: 'Produksi',
+        nama_usaha: 'Produksi Tempe',
+        ringkasan_usaha: 'Usaha produksi pangan dengan perputaran modal harian/mingguan. Biaya terbesar berada pada bahan baku kedelai yang sensitif terhadap fluktuasi harga pasar, diikuti bahan bakar perebusan.',
+        kategori_biaya: {
+          hpp_bahan_baku: [
+            { item: 'Kacang Kedelai', deskripsi: 'Bahan baku utama pembuatan tempe', qty: 300, satuan: 'kg', harga_satuan: 11500, checked: false },
+            { item: 'Ragi Tempe', deskripsi: 'Inokulum fermentasi kedelai', qty: 3, satuan: 'bungkus', harga_satuan: 18000, checked: false },
+            { item: 'Plastik / Daun Pisang Pembungkus', deskripsi: 'Kemasan cetak tempe siap jual', qty: 10, satuan: 'pack', harga_satuan: 15000, checked: false }
+          ],
+          operasional_energi: [
+            { item: 'Gas LPG 3kg / Kayu Bakar', deskripsi: 'Bahan bakar perebusan kedelai', qty: 12, satuan: 'tabung', harga_satuan: 22000, checked: false },
+            { item: 'Air Bersih (PDAM/Sumur)', deskripsi: 'Proses perendaman & pencucian kedelai', qty: 1, satuan: 'bulan', harga_satuan: 150000, checked: false },
+            { item: 'Listrik', deskripsi: 'Penerangan ruang produksi & pompa air', qty: 1, satuan: 'bulan', harga_satuan: 120000, checked: false },
+            { item: 'Bensin / Transport Belanja', deskripsi: 'Pengambilan kedelai & distribusi pasar', qty: 15, satuan: 'liter', harga_satuan: 10000, checked: false }
+          ],
+          tenaga_kerja_lainnya: [
+            { item: 'Upah Pekerja Lepas', deskripsi: 'Bantuan bungkus & cuci kedelai', qty: 20, satuan: 'orang/hari', harga_satuan: 50000, checked: false },
+            { item: 'Cadangan Susut / Gagal Fermentasi', deskripsi: 'Antisipasi cuaca atau ragi kurang maksimal', qty: 1, satuan: 'bulan', harga_satuan: 150000, checked: false }
+          ]
+        },
+        pertanyaan_verifikasi_ifa: [
+          'Apakah harga kacang kedelai mengikuti fluktuasi mingguan atau menggunakan sistem kontrak supplier?',
+          'Berapa persen rata-rata tempe yang gagal fermentasi atau retur dari pasar dalam seminggu?',
+          'Apakah air perendaman menggunakan sumur sendiri atau PDAM berbayar?'
+        ]
+      },
+      sembako: {
+        kategori: 'Perdagangan',
+        nama_usaha: 'Warung Sembako',
+        ringkasan_usaha: 'Usaha perdagangan barang kebutuhan pokok dengan margin tipis namun perputaran stok cepat. Kontrol utama ada pada ketersediaan modal restock dan biaya susut barang rusak.',
+        kategori_biaya: {
+          hpp_bahan_baku: [
+            { item: 'Beras (Medium/Premium)', deskripsi: 'Stok dagangan utama perputaran cepat', qty: 200, satuan: 'kg', harga_satuan: 13500, checked: false },
+            { item: 'Minyak Goreng & Gula Pasir', deskripsi: 'Kebutuhan pokok harian rumah tangga', qty: 60, satuan: 'liter/kg', harga_satuan: 17000, checked: false },
+            { item: 'Telur, Mie Instan & Bumbu', deskripsi: 'Produk pelengkap harian', qty: 1, satuan: 'paket', harga_satuan: 1800000, checked: false }
+          ],
+          operasional_energi: [
+            { item: 'Listrik Toko', deskripsi: 'Lampu, kulkas minuman, & kipas angin', qty: 1, satuan: 'bulan', harga_satuan: 250000, checked: false },
+            { item: 'Plastik Kresek & Kantong', deskripsi: 'Kemasan belanja pembeli', qty: 8, satuan: 'pack', harga_satuan: 12000, checked: false },
+            { item: 'Bensin / Ongkos Angkut Kulakan', deskripsi: 'Transport ke agen grosir', qty: 10, satuan: 'liter', harga_satuan: 10000, checked: false }
+          ],
+          tenaga_kerja_lainnya: [
+            { item: 'Sewa Tempat (Jika Ada)', deskripsi: 'Biaya sewa kios atau lapak bulanan', qty: 1, satuan: 'bulan', harga_satuan: 0, checked: false },
+            { item: 'Risiko Barang Rusak / Kadaluarsa', deskripsi: 'Telur pecah, beras berkutu, atau kemasan bocor', qty: 1, satuan: 'bulan', harga_satuan: 100000, checked: false }
+          ]
+        },
+        pertanyaan_verifikasi_ifa: [
+          'Seberapa sering melakukan kulakan ke agen grosir dalam seminggu?',
+          'Apakah ada sistem bon/utang ke pelanggan tetap, dan berapa rata-rata piutang berjalan?',
+          'Berapa persen keuntungan kotor rata-rata dari barang cepat laku seperti beras dan minyak?'
+        ]
+      },
+      laundry: {
+        kategori: 'Jasa',
+        nama_usaha: 'Laundry Kiloan',
+        ringkasan_usaha: 'Usaha jasa dengan komponen biaya utama pada energi (gas pengering & listrik), deterjen/pewangi, serta tenaga setrika. Efisiensi mesin sangat menentukan margin.',
+        kategori_biaya: {
+          hpp_bahan_baku: [
+            { item: 'Deterjen Cair / Bubuk', deskripsi: 'Bahan pencuci utama per kg cucian', qty: 20, satuan: 'liter', harga_satuan: 15000, checked: false },
+            { item: 'Pewangi & Pelembut (Parfum)', deskripsi: 'Finishing aroma cucian', qty: 10, satuan: 'liter', harga_satuan: 28000, checked: false },
+            { item: 'Plastik Packing & Label Nota', deskripsi: 'Kemasan pakaian selesai setrika', qty: 6, satuan: 'pack', harga_satuan: 22000, checked: false }
+          ],
+          operasional_energi: [
+            { item: 'Gas LPG Pengering (Dryer)', deskripsi: 'Bahan bakar mesin pengering pakaian', qty: 10, satuan: 'tabung', harga_satuan: 22000, checked: false },
+            { item: 'Listrik', deskripsi: 'Mesin cuci, setrika uap, & penerangan', qty: 1, satuan: 'bulan', harga_satuan: 450000, checked: false },
+            { item: 'Air Bersih', deskripsi: 'Kebutuhan cuci dan bilas', qty: 1, satuan: 'bulan', harga_satuan: 180000, checked: false }
+          ],
+          tenaga_kerja_lainnya: [
+            { item: 'Upah Tenaga Cuci / Setrika', deskripsi: 'Gaji tetap atau borongan per kg', qty: 1, satuan: 'orang/bulan', harga_satuan: 1200000, checked: false },
+            { item: 'Perawatan Mesin', deskripsi: 'Servis rutin mesin cuci & setrika uap', qty: 1, satuan: 'bulan', harga_satuan: 150000, checked: false }
+          ]
+        },
+        pertanyaan_verifikasi_ifa: [
+          'Berapa rata-rata kg cucian yang masuk per hari di hari biasa vs akhir pekan?',
+          'Apakah memakai mesin pengering gas atau masih mengandalkan jemur matahari?',
+          'Apakah pernah terjadi keluhan pakaian rusak/hilang yang butuh biaya ganti rugi?'
+        ]
+      }
+    };
+
+    let appState = {
+      kategori: 'Produksi',
+      nama_usaha: 'Produksi Tempe',
+      skala: 'Mikro (Rumahan)',
+      periode: 'Bulanan',
+      source: 'fallback',
+      data: null
+    };
+    let costChart = null;
+
+    function clonePreset(key) {
+      return JSON.parse(JSON.stringify(PRESETS[key]));
+    }
+
+    function getFallbackData(kategori) {
+      if (kategori === 'Perdagangan') return clonePreset('sembako');
+      if (kategori === 'Jasa') return clonePreset('laundry');
+      return clonePreset('tempe');
+    }
+
+    function isValidAIPayload(data) {
+      return (
+        data &&
+        typeof data === 'object' &&
+        data.kategori_biaya &&
+        Array.isArray(data.kategori_biaya.hpp_bahan_baku) &&
+        Array.isArray(data.kategori_biaya.operasional_energi) &&
+        Array.isArray(data.kategori_biaya.tenaga_kerja_lainnya)
+      );
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    function setOfflineBanner(visible, reasonText = '') {
+      const banner = document.getElementById('offline-banner');
+      const reasonEl = document.getElementById('offline-reason');
+      if (!banner) return;
+      if (visible) {
+        if (reasonEl && reasonText) reasonEl.textContent = reasonText;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    async function fetchAIAnalysis(payload, timeoutMs = 15000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+      const codeInput = document.getElementById('input-team-code');
+      const teamCode = (codeInput?.value || '').trim();
+      if (teamCode) sessionStorage.setItem('ifa_team_code', teamCode);
+
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-team-code': teamCode
+          },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+
+        if (res.status === 401) {
+          sessionStorage.removeItem('ifa_team_code');
+          throw new Error('AUTH_FAILED');
+        }
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (!isValidAIPayload(data)) {
+          throw new Error('Format JSON dari AI tidak sesuai skema.');
+        }
+
+        Object.keys(CATEGORY_META).forEach((catKey) => {
+          data.kategori_biaya[catKey] = (data.kategori_biaya[catKey] || []).map((item) => ({
+            item: item.item || 'Item Biaya',
+            deskripsi: item.deskripsi || '',
+            qty: Math.max(0, Number(item.qty) || 0),
+            satuan: item.satuan || 'unit',
+            harga_satuan: Math.max(0, Number(item.harga_satuan) || 0),
+            checked: false
+          }));
+        });
+
+        return { source: 'ai', data };
+      } catch (err) {
+        console.warn('[IFA Analyzer] Beralih ke fallback lokal:', err.message);
+
+        let reason = 'Server AI belum tersedia atau merespons error. Menampilkan template estimasi lokal.';
+        if (err.message === 'AUTH_FAILED') {
+          reason = 'Kode akses tim (TEAM_ACCESS_CODE) salah atau belum diisi. Menampilkan template estimasi lokal.';
+        } else if (err.name === 'AbortError') {
+          reason = 'Koneksi ke server AI timeout (>15 detik). Menampilkan template estimasi lokal.';
+        }
+
+        return { source: 'fallback', reason, data: getFallbackData(payload.kategori) };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function renderItems() {
+      const container = document.getElementById('cost-list-container');
+      if (!container || !appState.data) return;
+
+      let html = '';
+      Object.entries(CATEGORY_META).forEach(([catKey, meta]) => {
+        const items = appState.data.kategori_biaya[catKey] || [];
+        html += `
+          <section class="mb-5 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm print-shadow-none">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/60">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${meta.color}"></span>
+                <h3 class="font-semibold text-slate-800 text-sm sm:text-base">${escapeHtml(meta.label)}</h3>
+              </div>
+              <button type="button" data-action="add-item" data-cat="${catKey}"
+                class="no-print min-h-[44px] px-3 text-xs font-semibold rounded-xl border ${meta.badge} hover:opacity-90 transition shrink-0">
+                + Tambah Item
+              </button>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${items.length === 0 ? `<div class="p-4 text-sm text-slate-500 italic">Belum ada item biaya di kategori ini.</div>` : ''}
+              ${items.map((item, idx) => {
+                const subtotal = (Number(item.qty) || 0) * (Number(item.harga_satuan) || 0);
+                return `
+                  <div class="p-4 flex flex-col gap-3" data-cat="${catKey}" data-idx="${idx}">
+                    <div class="flex items-start justify-between gap-2">
+                      <label class="flex items-start gap-3 cursor-pointer flex-1 min-h-[44px]">
+                        <input type="checkbox" data-field="checked" ${item.checked ? 'checked' : ''}
+                          class="w-6 h-6 mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+                        <div class="min-w-0">
+                          <div class="font-semibold text-slate-800 text-sm sm:text-base leading-snug">${escapeHtml(item.item)}</div>
+                          <div class="text-xs text-slate-600 mt-0.5">${escapeHtml(item.deskripsi || '')}</div>
+                        </div>
+                      </label>
+                      <button type="button" data-action="delete-item" aria-label="Hapus item"
+                        class="no-print min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition shrink-0">
+                        ✕
+                      </button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pl-0 sm:pl-9">
+                      <div>
+                        <label class="block text-[11px] font-medium text-slate-600 mb-1">Qty (${escapeHtml(item.satuan)})</label>
+                        <input type="number" inputmode="decimal" min="0" step="any" data-field="qty"
+                          value="${Math.max(0, Number(item.qty) || 0)}"
+                          class="w-full min-h-[44px] px-3 py-2 text-sm tabular-nums border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-medium text-slate-600 mb-1">Harga Satuan (Rp)</label>
+                        <input type="number" inputmode="numeric" min="0" step="100" data-field="harga_satuan"
+                          value="${Math.max(0, Number(item.harga_satuan) || 0)}"
+                          class="w-full min-h-[44px] px-3 py-2 text-sm tabular-nums border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+                      </div>
+                      <div class="col-span-2 sm:col-span-1 flex sm:flex-col justify-between sm:justify-center items-center sm:items-end pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                        <span class="text-xs text-slate-600">Subtotal</span>
+                        <span class="font-bold text-slate-900 text-sm sm:text-base tabular-nums" data-role="subtotal">
+                          ${formatRp(subtotal)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      });
+
+      container.innerHTML = html;
+
+      const summaryEl = document.getElementById('business-summary');
+      const questionsEl = document.getElementById('ifa-questions-list');
+      const printMetaEl = document.getElementById('print-meta');
+      const periodeLabelEl = document.getElementById('kpi-periode-label');
+
+      if (summaryEl) summaryEl.textContent = appState.data.ringkasan_usaha || '';
+      if (periodeLabelEl) periodeLabelEl.textContent = `Periode: ${appState.periode}`;
+      if (printMetaEl) {
+        printMetaEl.textContent = `Usaha: ${appState.nama_usaha} (${appState.kategori}) | Skala: ${appState.skala} | Periode: ${appState.periode}`;
+      }
+      if (questionsEl) {
+        const qs = appState.data.pertanyaan_verifikasi_ifa || [];
+        questionsEl.innerHTML = qs.map((q) => `<li>${escapeHtml(q)}</li>`).join('');
+      }
+
+      updateSummaryAndChart();
+    }
+
+    function updateSummaryAndChart() {
+      const totals = { hpp_bahan_baku: 0, operasional_energi: 0, tenaga_kerja_lainnya: 0 };
+      let totalItems = 0;
+      let checkedItems = 0;
+
+      Object.keys(totals).forEach((catKey) => {
+        (appState.data?.kategori_biaya?.[catKey] || []).forEach((item) => {
+          const sub = Math.max(0, Number(item.qty) || 0) * Math.max(0, Number(item.harga_satuan) || 0);
+          totals[catKey] += sub;
+          totalItems += 1;
+          if (item.checked) checkedItems += 1;
+        });
+      });
+
+      const grandTotal = totals.hpp_bahan_baku + totals.operasional_energi + totals.tenaga_kerja_lainnya;
+      const hppPct = grandTotal > 0 ? Math.round((totals.hpp_bahan_baku / grandTotal) * 100) : 0;
+      const otherPct = grandTotal > 0 ? 100 - hppPct : 0;
+      const progressPct = totalItems > 0 ? Math.round((checkedItems / totalItems) * 100) : 0;
+
+      const elTotal = document.getElementById('kpi-total');
+      const elRatio = document.getElementById('kpi-hpp-ratio');
+      const elProgress = document.getElementById('kpi-progress-text');
+      const elProgressBar = document.getElementById('kpi-progress-bar');
+
+      if (elTotal) elTotal.textContent = formatRp(grandTotal);
+      if (elRatio) elRatio.textContent = `${hppPct}% HPP / ${otherPct}% OPEX & Lainnya`;
+      if (elProgress) elProgress.textContent = `${progressPct}% (${checkedItems}/${totalItems})`;
+      if (elProgressBar) elProgressBar.style.width = `${progressPct}%`;
+
+      const chartData = [totals.hpp_bahan_baku, totals.operasional_energi, totals.tenaga_kerja_lainnya];
+      const ctx = document.getElementById('cost-donut-chart');
+      if (!ctx) return;
+
+      if (!costChart) {
+        costChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Bahan Baku / HPP', 'Energi & Operasional', 'Tenaga Kerja & Lainnya'],
+            datasets: [{
+              data: chartData,
+              backgroundColor: ['#059669', '#d97706', '#4f46e5'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 12, font: { size: 12 } }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (context) => `${context.label}: ${formatRp(context.raw)}`
+                }
+              }
+            }
+          }
+        });
+      } else {
+        costChart.data.datasets[0].data = chartData;
+        costChart.update('none');
+      }
+    }
+
+    const costContainer = document.getElementById('cost-list-container');
+
+    costContainer?.addEventListener('input', (e) => {
+      const field = e.target.dataset.field;
+      if (field !== 'qty' && field !== 'harga_satuan') return;
+
+      const row = e.target.closest('[data-cat][data-idx]');
+      if (!row) return;
+
+      const { cat, idx } = row.dataset;
+      const item = appState.data.kategori_biaya[cat][Number(idx)];
+      item[field] = Math.max(0, Number(e.target.value) || 0);
+
+      const subtotalEl = row.querySelector('[data-role="subtotal"]');
+      if (subtotalEl) {
+        subtotalEl.textContent = formatRp(item.qty * item.harga_satuan);
+      }
+      updateSummaryAndChart();
+    });
+
+    costContainer?.addEventListener('change', (e) => {
+      if (e.target.dataset.field !== 'checked') return;
+      const row = e.target.closest('[data-cat][data-idx]');
+      if (!row) return;
+
+      const { cat, idx } = row.dataset;
+      appState.data.kategori_biaya[cat][Number(idx)].checked = e.target.checked;
+      updateSummaryAndChart();
+    });
+
+    costContainer?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+
+      if (action === 'add-item') {
+        const cat = btn.dataset.cat;
+        if (!cat || !appState.data?.kategori_biaya?.[cat]) return;
+
+        const nama = prompt('Nama item pengeluaran baru:');
+        if (!nama || !nama.trim()) return;
+        const satuan = prompt('Satuan (misal: kg, tabung, liter, bulan):', 'unit') || 'unit';
+
+        appState.data.kategori_biaya[cat].push({
+          item: nama.trim(),
+          deskripsi: 'Tambahan hasil survei lapangan IFA',
+          qty: 1,
+          satuan: satuan.trim(),
+          harga_satuan: 0,
+          checked: false
+        });
+        renderItems();
+        showToast('Item baru berhasil ditambahkan');
+      }
+
+      if (action === 'delete-item') {
+        const row = btn.closest('[data-cat][data-idx]');
+        if (!row) return;
+
+        const { cat, idx } = row.dataset;
+        appState.data.kategori_biaya[cat].splice(Number(idx), 1);
+        renderItems();
+        showToast('Item dihapus');
+      }
+    });
+
+    document.getElementById('category-tabs')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-btn');
+      if (!btn) return;
+      appState.kategori = btn.dataset.category;
+      updateCategoryTabsUI(appState.kategori);
+    });
+
+    function updateCategoryTabsUI(selectedCat) {
+      document.querySelectorAll('.cat-btn').forEach((btn) => {
+        const isActive = btn.dataset.category === selectedCat;
+        btn.className = isActive
+          ? 'cat-btn min-h-[44px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition border-emerald-600 bg-emerald-50 text-emerald-800'
+          : 'cat-btn min-h-[44px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
+      });
+    }
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        const preset = clonePreset(key);
+        appState.kategori = preset.kategori;
+        appState.nama_usaha = preset.nama_usaha;
+        appState.data = preset;
+        document.getElementById('input-nama-usaha').value = preset.nama_usaha;
+        updateCategoryTabsUI(preset.kategori);
+        setOfflineBanner(false);
+        renderItems();
+        showToast(`Preset "${preset.nama_usaha}" dimuat`);
+      });
+    });
+
+    document.getElementById('btn-toggle-code')?.addEventListener('click', () => {
+      const input = document.getElementById('input-team-code');
+      const eyeOpen = document.getElementById('icon-eye-open');
+      const eyeClosed = document.getElementById('icon-eye-closed');
+      if (!input) return;
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      eyeOpen?.classList.toggle('hidden', isPassword);
+      eyeClosed?.classList.toggle('hidden', !isPassword);
+    });
+
+    document.getElementById('analyze-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      appState.nama_usaha = document.getElementById('input-nama-usaha').value.trim() || 'Usaha UMKM';
+      appState.skala = document.getElementById('input-skala').value;
+      appState.periode = document.getElementById('input-periode').value;
+
+      const skeleton = document.getElementById('ai-loading-skeleton');
+      const resultWrap = document.getElementById('result-wrapper');
+      const btnSubmit = document.getElementById('btn-analyze');
+
+      btnSubmit.disabled = true;
+      skeleton.classList.remove('hidden');
+      resultWrap.classList.add('hidden');
+
+      const result = await fetchAIAnalysis({
+        kategori: appState.kategori,
+        nama_usaha: appState.nama_usaha,
+        skala: appState.skala,
+        periode: appState.periode
+      });
+
+      appState.source = result.source;
+      appState.data = result.data;
+
+      skeleton.classList.add('hidden');
+      resultWrap.classList.remove('hidden');
+      btnSubmit.disabled = false;
+
+      if (result.source === 'fallback') {
+        setOfflineBanner(true, result.reason);
+      } else {
+        setOfflineBanner(false);
+      }
+
+      renderItems();
+    });
+
+    document.getElementById('btn-export-csv')?.addEventListener('click', () => {
+      if (!appState.data) return;
+      const rows = [['Kategori', 'Item', 'Deskripsi', 'Qty', 'Satuan', 'Harga Satuan', 'Subtotal', 'Status Cek']];
+      Object.entries(CATEGORY_META).forEach(([catKey, meta]) => {
+        (appState.data.kategori_biaya[catKey] || []).forEach((it) => {
+          const sub = (Number(it.qty) || 0) * (Number(it.harga_satuan) || 0);
+          rows.push([
+            meta.label,
+            it.item,
+            it.deskripsi || '',
+            it.qty,
+            it.satuan,
+            it.harga_satuan,
+            sub,
+            it.checked ? 'Terverifikasi' : 'Belum Dicek'
+          ]);
+        });
+      });
+
+      const csvContent = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `IFA_Analisis_${appState.nama_usaha.replace(/\s+/g, '_')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh');
+    });
+
+    document.getElementById('btn-copy-summary')?.addEventListener('click', async () => {
+      if (!appState.data) return;
+      let total = 0;
+      let text = `*RINGKASAN VERIFIKASI BIAYA (IFA)*\n`;
+      text += `Usaha: ${appState.nama_usaha} (${appState.kategori})\n`;
+      text += `Skala: ${appState.skala} | Periode: ${appState.periode}\n\n`;
+
+      Object.entries(CATEGORY_META).forEach(([catKey, meta]) => {
+        text += `*${meta.label}*\n`;
+        (appState.data.kategori_biaya[catKey] || []).forEach((it) => {
+          const sub = (Number(it.qty) || 0) * (Number(it.harga_satuan) || 0);
+          total += sub;
+          text += `${it.checked ? '✅' : '⬜'} ${it.item}: ${it.qty} ${it.satuan} x ${formatRp(it.harga_satuan)} = ${formatRp(sub)}\n`;
+        });
+        text += `\n`;
+      });
+
+      text += `*TOTAL ESTIMASI: ${formatRp(total)}*`;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Ringkasan disalin! Siap ditempel ke WhatsApp.');
+      } catch {
+        showToast('Gagal menyalin otomatis. Gunakan Export CSV atau Cetak PDF.');
+      }
+    });
+
+    document.getElementById('btn-print')?.addEventListener('click', () => window.print());
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedCode = sessionStorage.getItem('ifa_team_code');
+      const codeInput = document.getElementById('input-team-code');
+      if (savedCode && codeInput) codeInput.value = savedCode;
+      appState.data = clonePreset('tempe');
+      renderItems();
+    });
+  </script>
+</body>
+</html>

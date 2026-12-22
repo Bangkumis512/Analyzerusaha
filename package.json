@@ -1,0 +1,12 @@
+{
+  "name": "ifa-cost-analyzer",
+  "version": "1.0.0",
+  "description": "Aplikasi AI Checklist & Verifikasi Biaya Usaha UMKM untuk Individual Financing Analyst (IFA)",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@google/genai": "^3.8.0"
+  }
+}
