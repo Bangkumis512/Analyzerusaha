@@ -7,7 +7,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  // 1. Validasi TEAM_ACCESS_CODE (jika env var diaktifkan)
+  // 1. Validasi TEAM_ACCESS_CODE
   const requiredCode = process.env.TEAM_ACCESS_CODE;
   if (requiredCode) {
     const providedCode = req.headers["x-team-code"];
@@ -22,25 +22,16 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "nama_usaha wajib diisi." });
   }
 
-  const prompt = `Kamu adalah Senior Individual Financing Analyst (IFA) UMKM Indonesia.
-Rinci kebutuhan & pengeluaran secara realistis untuk:
-- Kategori: ${kategori || "Produksi"}
-- Nama Usaha: ${nama_usaha}
-- Skala: ${skala || "Mikro (Rumahan)"}
-- Periode: ${periode || "Bulanan"}
+  // Prompt ringkas & hemat token (~40-50% lebih kecil dari versi awal)
+  const prompt = `Analis kredit UMKM Indonesia. Buat rincian biaya realistis (maks 3-4 item/kategori, deskripsi maks 7 kata):
+Kategori: ${kategori || "Produksi"} | Usaha: ${nama_usaha.slice(0, 80)} | Skala: ${skala || "Mikro (Rumahan)"} | Periode: ${periode || "Bulanan"}
 
-Jawab HANYA JSON valid tanpa markdown fence dengan skema:
-{
-  "ringkasan_usaha": "string",
-  "kategori_biaya": {
-    "hpp_bahan_baku": [{ "item": "string", "deskripsi": "string", "qty": 1, "satuan": "string", "harga_satuan": 10000 }],
-    "operasional_energi": [{ "item": "string", "deskripsi": "string", "qty": 1, "satuan": "string", "harga_satuan": 10000 }],
-    "tenaga_kerja_lainnya": [{ "item": "string", "deskripsi": "string", "qty": 1, "satuan": "string", "harga_satuan": 10000 }]
-  },
-  "pertanyaan_verifikasi_ifa": ["string", "string", "string"]
-}`;
+Hanya JSON valid tanpa markdown:
+{"ringkasan_usaha":"1 kalimat singkat","kategori_biaya":{"hpp_bahan_baku":[{"item":"","deskripsi":"","qty":1,"satuan":"","harga_satuan":10000}],"operasional_energi":[{"item":"","deskripsi":"","qty":1,"satuan":"","harga_satuan":10000}],"tenaga_kerja_lainnya":[{"item":"","deskripsi":"","qty":1,"satuan":"","harga_satuan":10000}]},"pertanyaan_verifikasi_ifa":["","",""]}`;
 
+  // Prioritaskan gemini-3.5-flash-lite (Free tier: 15 RPM / 500 RPD) dibanding gemini-helium (5 RPM / 20 RPD)
   const models = ["gemini-3.5-flash-lite", "gemini-helium"];
+  let lastError = "";
 
   for (const model of models) {
     try {
@@ -58,12 +49,13 @@ Jawab HANYA JSON valid tanpa markdown fence dengan skema:
       const parsed = JSON.parse(raw);
       return res.status(200).json(parsed);
     } catch (err) {
+      lastError = `${model}: ${err.message}`;
       console.warn(`[IFA API] Model ${model} gagal:`, err.message);
     }
   }
 
   return res.status(503).json({
-  error: "Semua model gagal merespons.",
-  detail: lastError
-});
+    error: "Semua model sedang sibuk, gunakan fallback lokal.",
+    detail: lastError,
+  });
 }

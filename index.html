@@ -52,45 +52,46 @@
           Checklist Verifikasi Modal Kerja (HPP) &amp; Pengeluaran UMKM
         </p>
       </div>
-      <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-800/70 text-emerald-100 border border-emerald-500/40">
-        Individual Financing Analyst
-      </span>
+      <div class="flex items-center gap-2">
+        <span id="source-badge"
+          class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-800/70 text-emerald-100 border border-emerald-500/40">
+          Mode: Preset Lokal
+        </span>
+      </div>
     </div>
   </header>
 
   <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- Offline / Fallback Banner -->
-    <div id="offline-banner" role="status" aria-live="polite"
-      class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 flex items-start gap-3">
-      <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <!-- Status / Offline / Cache Banner -->
+    <div id="status-banner" role="status" aria-live="polite"
+      class="hidden rounded-xl border px-4 py-3 text-sm flex items-start gap-3">
+      <svg id="status-banner-icon" class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
           d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
       </svg>
-      <div>
-        <strong class="font-semibold">Mode Offline / Template Lokal:</strong>
-        <span id="offline-reason">Server AI belum terhubung. Menampilkan estimasi template standar yang tetap bisa Anda edit sesuai kondisi lapangan.</span>
+      <div class="flex-1">
+        <strong id="status-banner-title" class="font-semibold"></strong>
+        <span id="status-banner-text"></span>
       </div>
     </div>
 
     <!-- Form Input -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 no-print">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <h2 class="text-base font-semibold text-slate-800">1. Profil Usaha Calon Nasabah</h2>
-        <div class="flex flex-wrap gap-2">
-          <span class="text-xs text-slate-500 self-center mr-1">Preset cepat:</span>
-          <button type="button" data-preset="tempe"
-            class="min-h-[36px] px-3 py-1 text-xs font-medium rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
-            Produksi Tempe
-          </button>
-          <button type="button" data-preset="sembako"
-            class="min-h-[36px] px-3 py-1 text-xs font-medium rounded-full bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition">
-            Warung Sembako
-          </button>
-          <button type="button" data-preset="laundry"
-            class="min-h-[36px] px-3 py-1 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
-            Laundry Kiloan
-          </button>
+      <div class="mb-4">
+        <h2 class="text-base font-semibold text-slate-800 mb-2">1. Profil Usaha Calon Nasabah</h2>
+        <div class="flex flex-wrap gap-1.5" id="preset-buttons">
+          <span class="text-xs text-slate-500 self-center mr-1">Preset cepat (0 kuota):</span>
+          <button type="button" data-preset="tempe" class="min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">Produksi Tempe</button>
+          <button type="button" data-preset="keripik" class="min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">Keripik / Gorengan</button>
+          <button type="button" data-preset="sembako" class="min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-full bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition">Warung Sembako</button>
+          <button type="button" data-preset="warkop" class="min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-full bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition">Warung Kopi / Makan</button>
+          <button type="button" data-preset="pulsa" class="min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-full bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition">Konter Pulsa</button>
+          <button type="button" data-preset="laundry" class="min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">Laundry Kiloan</button>
+          <button type="button" data-preset="tambalban" class="min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">Tambal Ban</button>
+          <button type="button" data-preset="cukur" class="min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">Pangkas Rambut</button>
+          <button type="button" data-preset="bengkel" class="min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">Bengkel Motor</button>
+          <button type="button" data-preset="jahit" class="min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">Jasa Jahit</button>
         </div>
       </div>
 
@@ -116,7 +117,7 @@
             Nama / Jenis Usaha Spesifik
           </label>
           <input id="input-nama-usaha" type="text" required value="Produksi Tempe"
-            placeholder="Contoh: Produksi Tempe, Tukang Cukur, Warung Kopi"
+            placeholder="Contoh: Produksi Tempe, Tambal Ban, Warung Kopi"
             class="w-full min-h-[44px] px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
         </div>
         <div class="sm:col-span-3">
@@ -167,10 +168,14 @@
           </div>
         </div>
 
-        <div class="sm:col-span-12 pt-1">
+        <div class="sm:col-span-12 pt-1 flex flex-wrap items-center gap-2">
           <button type="submit" id="btn-analyze"
-            class="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
-            <span>Analisis Kebutuhan &amp; Pengeluaran</span>
+            class="flex-1 sm:flex-none min-h-[44px] px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+            <span id="btn-analyze-label">Analisis Kebutuhan &amp; Pengeluaran</span>
+          </button>
+          <button type="button" id="btn-force-refresh"
+            class="hidden min-h-[44px] px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium text-xs sm:text-sm rounded-xl transition">
+            Refresh AI (Abaikan Cache)
           </button>
         </div>
       </form>
@@ -267,6 +272,9 @@
   </div>
 
   <script>
+    const CACHE_PREFIX = 'ifa_cache_v2:';
+    const COOLDOWN_SECONDS = 8;
+
     const rupiahFormatter = new Intl.NumberFormat('id-ID', {
       style: 'currency',
       currency: 'IDR',
@@ -302,84 +310,261 @@
       }
     };
 
+    // 10 Preset Lokal (0 Token, 0 Request API)
     const PRESETS = {
       tempe: {
         kategori: 'Produksi',
         nama_usaha: 'Produksi Tempe',
-        ringkasan_usaha: 'Usaha produksi pangan dengan perputaran modal harian/mingguan. Biaya terbesar berada pada bahan baku kedelai yang sensitif terhadap fluktuasi harga pasar, diikuti bahan bakar perebusan.',
+        ringkasan_usaha: 'Usaha produksi pangan dengan perputaran modal cepat. Biaya terbesar ada pada kacang kedelai dan bahan bakar perebusan.',
         kategori_biaya: {
           hpp_bahan_baku: [
-            { item: 'Kacang Kedelai', deskripsi: 'Bahan baku utama pembuatan tempe', qty: 300, satuan: 'kg', harga_satuan: 11500, checked: false },
+            { item: 'Kacang Kedelai', deskripsi: 'Bahan baku utama produksi tempe', qty: 300, satuan: 'kg', harga_satuan: 11500, checked: false },
             { item: 'Ragi Tempe', deskripsi: 'Inokulum fermentasi kedelai', qty: 3, satuan: 'bungkus', harga_satuan: 18000, checked: false },
-            { item: 'Plastik / Daun Pisang Pembungkus', deskripsi: 'Kemasan cetak tempe siap jual', qty: 10, satuan: 'pack', harga_satuan: 15000, checked: false }
+            { item: 'Plastik / Daun Pisang', deskripsi: 'Kemasan cetak tempe siap jual', qty: 10, satuan: 'pack', harga_satuan: 15000, checked: false }
           ],
           operasional_energi: [
-            { item: 'Gas LPG 3kg / Kayu Bakar', deskripsi: 'Bahan bakar perebusan kedelai', qty: 12, satuan: 'tabung', harga_satuan: 22000, checked: false },
-            { item: 'Air Bersih (PDAM/Sumur)', deskripsi: 'Proses perendaman & pencucian kedelai', qty: 1, satuan: 'bulan', harga_satuan: 150000, checked: false },
-            { item: 'Listrik', deskripsi: 'Penerangan ruang produksi & pompa air', qty: 1, satuan: 'bulan', harga_satuan: 120000, checked: false },
-            { item: 'Bensin / Transport Belanja', deskripsi: 'Pengambilan kedelai & distribusi pasar', qty: 15, satuan: 'liter', harga_satuan: 10000, checked: false }
+            { item: 'Gas LPG 3kg / Kayu', deskripsi: 'Bahan bakar perebusan kedelai', qty: 12, satuan: 'tabung', harga_satuan: 22000, checked: false },
+            { item: 'Air Bersih', deskripsi: 'Perendaman dan pencucian kedelai', qty: 1, satuan: 'bulan', harga_satuan: 150000, checked: false },
+            { item: 'Listrik & Transport', deskripsi: 'Pompa air dan belanja bahan', qty: 1, satuan: 'bulan', harga_satuan: 270000, checked: false }
           ],
           tenaga_kerja_lainnya: [
-            { item: 'Upah Pekerja Lepas', deskripsi: 'Bantuan bungkus & cuci kedelai', qty: 20, satuan: 'orang/hari', harga_satuan: 50000, checked: false },
-            { item: 'Cadangan Susut / Gagal Fermentasi', deskripsi: 'Antisipasi cuaca atau ragi kurang maksimal', qty: 1, satuan: 'bulan', harga_satuan: 150000, checked: false }
+            { item: 'Upah Pekerja Lepas', deskripsi: 'Bantuan cuci dan bungkus', qty: 20, satuan: 'orang/hari', harga_satuan: 50000, checked: false },
+            { item: 'Cadangan Gagal Fermentasi', deskripsi: 'Antisipasi susut cuaca/ragi', qty: 1, satuan: 'bulan', harga_satuan: 150000, checked: false }
           ]
         },
         pertanyaan_verifikasi_ifa: [
-          'Apakah harga kacang kedelai mengikuti fluktuasi mingguan atau menggunakan sistem kontrak supplier?',
-          'Berapa persen rata-rata tempe yang gagal fermentasi atau retur dari pasar dalam seminggu?',
-          'Apakah air perendaman menggunakan sumur sendiri atau PDAM berbayar?'
+          'Apakah harga kedelai mengikuti pasar mingguan atau kontrak supplier?',
+          'Berapa persen rata-rata tempe gagal fermentasi per minggu?',
+          'Apakah air produksi memakai sumur sendiri atau PDAM?'
+        ]
+      },
+      keripik: {
+        kategori: 'Produksi',
+        nama_usaha: 'Keripik / Gorengan',
+        ringkasan_usaha: 'Produksi makanan ringan dengan biaya utama pada bahan pokok, minyak goreng, gas, dan plastik kemasan.',
+        kategori_biaya: {
+          hpp_bahan_baku: [
+            { item: 'Bahan Utama (Singkong/Pisang/Tepung)', deskripsi: 'Bahan baku utama camilan', qty: 120, satuan: 'kg', harga_satuan: 6000, checked: false },
+            { item: 'Minyak Goreng', deskripsi: 'Penggorengan rutin harian', qty: 40, satuan: 'liter', harga_satuan: 17000, checked: false },
+            { item: 'Bumbu & Plastik Kemasan', deskripsi: 'Perasa dan bungkus standing pouch', qty: 1, satuan: 'paket', harga_satuan: 450000, checked: false }
+          ],
+          operasional_energi: [
+            { item: 'Gas LPG 3kg', deskripsi: 'Bahan bakar penggorengan', qty: 10, satuan: 'tabung', harga_satuan: 22000, checked: false },
+            { item: 'Listrik & Air', deskripsi: 'Produksi dan cuci alat', qty: 1, satuan: 'bulan', harga_satuan: 180000, checked: false },
+            { item: 'Bensin / Distribusi', deskripsi: 'Antar titip ke warung/toko', qty: 15, satuan: 'liter', harga_satuan: 10000, checked: false }
+          ],
+          tenaga_kerja_lainnya: [
+            { item: 'Tenaga Pengemasan', deskripsi: 'Bantuan packing dan sortir', qty: 15, satuan: 'orang/hari', harga_satuan: 45000, checked: false },
+            { item: 'Risiko Retur / Melempem', deskripsi: 'Cadangan barang tidak terjual', qty: 1, satuan: 'bulan', harga_satuan: 100000, checked: false }
+          ]
+        },
+        pertanyaan_verifikasi_ifa: [
+          'Apakah penjualan sistem putus (tunai) atau konsinyasi ke warung?',
+          'Berapa kali pemakaian ulang minyak goreng sebelum diganti?',
+          'Berapa lama daya tahan produk setelah dikemas?'
         ]
       },
       sembako: {
         kategori: 'Perdagangan',
         nama_usaha: 'Warung Sembako',
-        ringkasan_usaha: 'Usaha perdagangan barang kebutuhan pokok dengan margin tipis namun perputaran stok cepat. Kontrol utama ada pada ketersediaan modal restock dan biaya susut barang rusak.',
+        ringkasan_usaha: 'Perdagangan kebutuhan pokok bermargin tipis dengan perputaran stok cepat. Kunci utama ada pada modal restock dan kontrol piutang.',
         kategori_biaya: {
           hpp_bahan_baku: [
-            { item: 'Beras (Medium/Premium)', deskripsi: 'Stok dagangan utama perputaran cepat', qty: 200, satuan: 'kg', harga_satuan: 13500, checked: false },
-            { item: 'Minyak Goreng & Gula Pasir', deskripsi: 'Kebutuhan pokok harian rumah tangga', qty: 60, satuan: 'liter/kg', harga_satuan: 17000, checked: false },
-            { item: 'Telur, Mie Instan & Bumbu', deskripsi: 'Produk pelengkap harian', qty: 1, satuan: 'paket', harga_satuan: 1800000, checked: false }
+            { item: 'Beras (Medium/Premium)', deskripsi: 'Stok dagangan utama cepat laku', qty: 200, satuan: 'kg', harga_satuan: 13500, checked: false },
+            { item: 'Minyak & Gula Pasir', deskripsi: 'Kebutuhan pokok rumah tangga', qty: 60, satuan: 'liter/kg', harga_satuan: 17000, checked: false },
+            { item: 'Telur, Mie & Bumbu', deskripsi: 'Produk pelengkap harian', qty: 1, satuan: 'paket', harga_satuan: 1800000, checked: false }
           ],
           operasional_energi: [
-            { item: 'Listrik Toko', deskripsi: 'Lampu, kulkas minuman, & kipas angin', qty: 1, satuan: 'bulan', harga_satuan: 250000, checked: false },
-            { item: 'Plastik Kresek & Kantong', deskripsi: 'Kemasan belanja pembeli', qty: 8, satuan: 'pack', harga_satuan: 12000, checked: false },
-            { item: 'Bensin / Ongkos Angkut Kulakan', deskripsi: 'Transport ke agen grosir', qty: 10, satuan: 'liter', harga_satuan: 10000, checked: false }
+            { item: 'Listrik Toko', deskripsi: 'Lampu, kulkas minuman, kipas', qty: 1, satuan: 'bulan', harga_satuan: 250000, checked: false },
+            { item: 'Plastik Kresek', deskripsi: 'Kemasan belanja pelanggan', qty: 8, satuan: 'pack', harga_satuan: 12000, checked: false },
+            { item: 'Ongkos Kulakan', deskripsi: 'Transport ke agen grosir', qty: 10, satuan: 'liter', harga_satuan: 10000, checked: false }
           ],
           tenaga_kerja_lainnya: [
-            { item: 'Sewa Tempat (Jika Ada)', deskripsi: 'Biaya sewa kios atau lapak bulanan', qty: 1, satuan: 'bulan', harga_satuan: 0, checked: false },
-            { item: 'Risiko Barang Rusak / Kadaluarsa', deskripsi: 'Telur pecah, beras berkutu, atau kemasan bocor', qty: 1, satuan: 'bulan', harga_satuan: 100000, checked: false }
+            { item: 'Sewa Tempat (Jika Ada)', deskripsi: 'Sewa kios bulanan', qty: 1, satuan: 'bulan', harga_satuan: 0, checked: false },
+            { item: 'Risiko Barang Rusak', deskripsi: 'Telur pecah atau kemasan bocor', qty: 1, satuan: 'bulan', harga_satuan: 100000, checked: false }
           ]
         },
         pertanyaan_verifikasi_ifa: [
-          'Seberapa sering melakukan kulakan ke agen grosir dalam seminggu?',
-          'Apakah ada sistem bon/utang ke pelanggan tetap, dan berapa rata-rata piutang berjalan?',
-          'Berapa persen keuntungan kotor rata-rata dari barang cepat laku seperti beras dan minyak?'
+          'Seberapa sering kulakan ke agen grosir dalam seminggu?',
+          'Berapa rata-rata piutang/bon pelanggan yang sedang berjalan?',
+          'Apakah ada stok barang kadaluarsa atau lambat laku?'
+        ]
+      },
+      warkop: {
+        kategori: 'Perdagangan',
+        nama_usaha: 'Warung Kopi / Makan',
+        ringkasan_usaha: 'Usaha kuliner siap saji dengan perputaran kas harian. Biaya terbesar berasal dari bahan makanan/minuman, gas, dan listrik.',
+        kategori_biaya: {
+          hpp_bahan_baku: [
+            { item: 'Beras, Lauk & Sayur', deskripsi: 'Bahan masakan harian', qty: 30, satuan: 'hari', harga_satuan: 150000, checked: false },
+            { item: 'Kopi, Teh, Gula & Susu', deskripsi: 'Bahan minuman seduh', qty: 1, satuan: 'paket', harga_satuan: 600000, checked: false },
+            { item: 'Kemasan Takeaway & Sedotan', deskripsi: 'Styrofoam/kertas bungkus dan cup', qty: 1, satuan: 'paket', harga_satuan: 250000, checked: false }
+          ],
+          operasional_energi: [
+            { item: 'Gas LPG 3kg', deskripsi: 'Memasak dan rebus air', qty: 8, satuan: 'tabung', harga_satuan: 22000, checked: false },
+            { item: 'Listrik & Air Bersih', deskripsi: 'Kulkas, blender, cuci piring', qty: 1, satuan: 'bulan', harga_satuan: 300000, checked: false },
+            { item: 'Es Batu & Galon', deskripsi: 'Kebutuhan minuman dingin', qty: 30, satuan: 'hari', harga_satuan: 15000, checked: false }
+          ],
+          tenaga_kerja_lainnya: [
+            { item: 'Sewa Lapak / Kebersihan', deskripsi: 'Retribusi dan iuran sampah', qty: 1, satuan: 'bulan', harga_satuan: 350000, checked: false },
+            { item: 'Upah Asisten (Jika Ada)', deskripsi: 'Bantuan melayani dan cuci piring', qty: 1, satuan: 'orang/bulan', harga_satuan: 0, checked: false }
+          ]
+        },
+        pertanyaan_verifikasi_ifa: [
+          'Berapa rata-rata porsi makan/minum terjual per hari?',
+          'Bagaimana cara mengelola sisa bahan makanan agar tidak basi?',
+          'Apakah lokasi tempat berjualan milik sendiri atau sewa?'
+        ]
+      },
+      pulsa: {
+        kategori: 'Perdagangan',
+        nama_usaha: 'Konter Pulsa',
+        ringkasan_usaha: 'Usaha perdagangan produk digital dan aksesori HP. Modal utama tertahan di saldo deposit server pulsa dan stok kartu perdana/kuota.',
+        kategori_biaya: {
+          hpp_bahan_baku: [
+            { item: 'Top Up Saldo Pulsa & PPOB', deskripsi: 'Modal deposit server pulsa/token', qty: 1, satuan: 'bulan', harga_satuan: 5000000, checked: false },
+            { item: 'Stok Voucher & Perdana', deskripsi: 'Kartu kuota fisik cepat laku', qty: 50, satuan: 'pcs', harga_satuan: 30000, checked: false },
+            { item: 'Aksesori HP (Kabel/Case)', deskripsi: 'Produk margin tinggi pelengkap', qty: 1, satuan: 'paket', harga_satuan: 600000, checked: false }
+          ],
+          operasional_energi: [
+            { item: 'Listrik Konter', deskripsi: 'Etalase lampu dan charger', qty: 1, satuan: 'bulan', harga_satuan: 150000, checked: false },
+            { item: 'Paket Internet Toko', deskripsi: 'Koneksi transaksi dan Wi-Fi', qty: 1, satuan: 'bulan', harga_satuan: 150000, checked: false }
+          ],
+          tenaga_kerja_lainnya: [
+            { item: 'Sewa Tempat (Jika Ada)', deskripsi: 'Sewa kios pinggir jalan', qty: 1, satuan: 'bulan', harga_satuan: 400000, checked: false },
+            { item: 'Cadangan Salah Kirim / Bon', deskripsi: 'Antisipasi gagal transaksi/hutang', qty: 1, satuan: 'bulan', harga_satuan: 100000, checked: false }
+          ]
+        },
+        pertanyaan_verifikasi_ifa: [
+          'Berapa kali perputaran saldo deposit pulsa dalam seminggu?',
+          'Apakah banyak transaksi sistem hutang ke tetangga/teman?',
+          'Layanan apa yang paling ramai: pulsa, kuota, atau transfer bank?'
         ]
       },
       laundry: {
         kategori: 'Jasa',
         nama_usaha: 'Laundry Kiloan',
-        ringkasan_usaha: 'Usaha jasa dengan komponen biaya utama pada energi (gas pengering & listrik), deterjen/pewangi, serta tenaga setrika. Efisiensi mesin sangat menentukan margin.',
+        ringkasan_usaha: 'Usaha jasa dengan komponen biaya utama pada gas pengering, listrik, deterjen/parfum, dan tenaga setrika.',
         kategori_biaya: {
           hpp_bahan_baku: [
-            { item: 'Deterjen Cair / Bubuk', deskripsi: 'Bahan pencuci utama per kg cucian', qty: 20, satuan: 'liter', harga_satuan: 15000, checked: false },
-            { item: 'Pewangi & Pelembut (Parfum)', deskripsi: 'Finishing aroma cucian', qty: 10, satuan: 'liter', harga_satuan: 28000, checked: false },
-            { item: 'Plastik Packing & Label Nota', deskripsi: 'Kemasan pakaian selesai setrika', qty: 6, satuan: 'pack', harga_satuan: 22000, checked: false }
+            { item: 'Deterjen Cair / Bubuk', deskripsi: 'Bahan pencuci per kg cucian', qty: 20, satuan: 'liter', harga_satuan: 15000, checked: false },
+            { item: 'Pewangi & Pelembut', deskripsi: 'Finishing aroma pakaian', qty: 10, satuan: 'liter', harga_satuan: 28000, checked: false },
+            { item: 'Plastik Packing & Nota', deskripsi: 'Kemasan pakaian selesai setrika', qty: 6, satuan: 'pack', harga_satuan: 22000, checked: false }
           ],
           operasional_energi: [
-            { item: 'Gas LPG Pengering (Dryer)', deskripsi: 'Bahan bakar mesin pengering pakaian', qty: 10, satuan: 'tabung', harga_satuan: 22000, checked: false },
-            { item: 'Listrik', deskripsi: 'Mesin cuci, setrika uap, & penerangan', qty: 1, satuan: 'bulan', harga_satuan: 450000, checked: false },
+            { item: 'Gas LPG Pengering', deskripsi: 'Bahan bakar mesin dryer', qty: 10, satuan: 'tabung', harga_satuan: 22000, checked: false },
+            { item: 'Listrik', deskripsi: 'Mesin cuci dan setrika uap', qty: 1, satuan: 'bulan', harga_satuan: 450000, checked: false },
             { item: 'Air Bersih', deskripsi: 'Kebutuhan cuci dan bilas', qty: 1, satuan: 'bulan', harga_satuan: 180000, checked: false }
           ],
           tenaga_kerja_lainnya: [
-            { item: 'Upah Tenaga Cuci / Setrika', deskripsi: 'Gaji tetap atau borongan per kg', qty: 1, satuan: 'orang/bulan', harga_satuan: 1200000, checked: false },
-            { item: 'Perawatan Mesin', deskripsi: 'Servis rutin mesin cuci & setrika uap', qty: 1, satuan: 'bulan', harga_satuan: 150000, checked: false }
+            { item: 'Upah Tenaga Cuci/Setrika', deskripsi: 'Gaji tetap atau borongan/kg', qty: 1, satuan: 'orang/bulan', harga_satuan: 1200000, checked: false },
+            { item: 'Perawatan Mesin', deskripsi: 'Servis rutin cuci dan dryer', qty: 1, satuan: 'bulan', harga_satuan: 150000, checked: false }
           ]
         },
         pertanyaan_verifikasi_ifa: [
-          'Berapa rata-rata kg cucian yang masuk per hari di hari biasa vs akhir pekan?',
-          'Apakah memakai mesin pengering gas atau masih mengandalkan jemur matahari?',
-          'Apakah pernah terjadi keluhan pakaian rusak/hilang yang butuh biaya ganti rugi?'
+          'Berapa kg rata-rata cucian masuk per hari di hari biasa?',
+          'Apakah memakai mesin pengering gas atau jemur matahari?',
+          'Berapa estimasi biaya ganti rugi jika ada baju rusak?'
+        ]
+      },
+      tambalban: {
+        kategori: 'Jasa',
+        nama_usaha: 'Tambal Ban',
+        ringkasan_usaha: 'Usaha jasa perbengkelan ringan dengan margin tinggi. Biaya rutin kecil, terfokus pada bahan tambal, listrik kompresor, dan bensin eceran jika ada.',
+        kategori_biaya: {
+          hpp_bahan_baku: [
+            { item: 'Karet Tambal / Cacing Tubeless', deskripsi: 'Bahan tambal ban dalam & tubeless', qty: 10, satuan: 'pack', harga_satuan: 20000, checked: false },
+            { item: 'Lem Ban & Spiritus/Bensin Bakar', deskripsi: 'Perekat dan pemanas tambal press', qty: 1, satuan: 'paket', harga_satuan: 120000, checked: false },
+            { item: 'Pentil & Stok Ban Dalam', deskripsi: 'Suku cadang cepat laku', qty: 10, satuan: 'pcs', harga_satuan: 25000, checked: false }
+          ],
+          operasional_energi: [
+            { item: 'Listrik / Bensin Kompresor', deskripsi: 'Penggerak angin kompresor harian', qty: 1, satuan: 'bulan', harga_satuan: 250000, checked: false },
+            { item: 'Air Sabun & Majun', deskripsi: 'Cek kebocoran dan lap bersih', qty: 1, satuan: 'bulan', harga_satuan: 50000, checked: false }
+          ],
+          tenaga_kerja_lainnya: [
+            { item: 'Sewa Lapak / Retribusi', deskripsi: 'Biaya tempat pinggir jalan', qty: 1, satuan: 'bulan', harga_satuan: 200000, checked: false },
+            { item: 'Perawatan Alat & Kompresor', deskripsi: 'Ganti oli kompresor & kunci', qty: 1, satuan: 'bulan', harga_satuan: 100000, checked: false }
+          ]
+        },
+        pertanyaan_verifikasi_ifa: [
+          'Berapa rata-rata kendaraan yang menambal ban per hari?',
+          'Apakah menjual ban dalam baru atau bensin eceran sebagai tambahan?',
+          'Apakah kompresor menggunakan listrik atau mesin bensin?'
+        ]
+      },
+      cukur: {
+        kategori: 'Jasa',
+        nama_usaha: 'Pangkas Rambut',
+        ringkasan_usaha: 'Usaha jasa keterampilan pribadi dengan HPP bahan sangat rendah. Komponen biaya terbesar berada pada sewa tempat, listrik, dan perawatan alat cukur.',
+        kategori_biaya: {
+          hpp_bahan_baku: [
+            { item: 'Silet, Kapas & Tisu Leher', deskripsi: 'Bahan habis pakai per pelanggan', qty: 1, satuan: 'paket', harga_satuan: 150000, checked: false },
+            { item: 'Bedak, Pomade & Tonik', deskripsi: 'Finishing rambut pelanggan', qty: 1, satuan: 'paket', harga_satuan: 180000, checked: false },
+            { item: 'Sanitizer & Sabun Cuci', deskripsi: 'Sterilisasi alat dan kebersihan', qty: 1, satuan: 'bulan', harga_satuan: 60000, checked: false }
+          ],
+          operasional_energi: [
+            { item: 'Listrik', deskripsi: 'Clipper, AC/kipas, dan lampu', qty: 1, satuan: 'bulan', harga_satuan: 250000, checked: false },
+            { item: 'Air Bersih', deskripsi: 'Bilas dan kebersihan kios', qty: 1, satuan: 'bulan', harga_satuan: 80000, checked: false }
+          ],
+          tenaga_kerja_lainnya: [
+            { item: 'Sewa Kios (Jika Ada)', deskripsi: 'Biaya sewa tempat bulanan', qty: 1, satuan: 'bulan', harga_satuan: 500000, checked: false },
+            { item: 'Asah Pisau & Servis Clipper', deskripsi: 'Perawatan ketajaman mesin cukur', qty: 1, satuan: 'bulan', harga_satuan: 100000, checked: false }
+          ]
+        },
+        pertanyaan_verifikasi_ifa: [
+          'Berapa rata-rata kepala yang dicukur pada hari kerja vs akhir pekan?',
+          'Apakah bekerja sendiri atau sistem bagi hasil dengan kapster?',
+          'Berapa tarif cukur rata-rata untuk dewasa dan anak-anak?'
+        ]
+      },
+      bengkel: {
+        kategori: 'Jasa',
+        nama_usaha: 'Bengkel Motor',
+        ringkasan_usaha: 'Gabungan jasa servis ringan dan penjualan suku cadang (oli, kampas rem, busi). Modal kerja utama terserap pada stok sparepart.',
+        kategori_biaya: {
+          hpp_bahan_baku: [
+            { item: 'Stok Oli Mesin & Gardan', deskripsi: 'Produk paling cepat berputar', qty: 30, satuan: 'botol', harga_satuan: 42000, checked: false },
+            { item: 'Kampas Rem, Busi & Filter', deskripsi: 'Sparepart perawatan rutin', qty: 1, satuan: 'paket', harga_satuan: 1200000, checked: false },
+            { item: 'Bensin Cuci & Gemuk/Pelumas', deskripsi: 'Kebutuhan pembersihan komponen', qty: 1, satuan: 'paket', harga_satuan: 150000, checked: false }
+          ],
+          operasional_energi: [
+            { item: 'Listrik', deskripsi: 'Kompresor, gerinda, penerangan', qty: 1, satuan: 'bulan', harga_satuan: 300000, checked: false },
+            { item: 'Air & Majun', deskripsi: 'Kebersihan area bengkel', qty: 1, satuan: 'bulan', harga_satuan: 80000, checked: false }
+          ],
+          tenaga_kerja_lainnya: [
+            { item: 'Upah Mekanik (Jika Ada)', deskripsi: 'Gaji tetap atau komisi servis', qty: 1, satuan: 'orang/bulan', harga_satuan: 1200000, checked: false },
+            { item: 'Sewa Tempat & Alat', deskripsi: 'Sewa kios dan ganti kunci aus', qty: 1, satuan: 'bulan', harga_satuan: 500000, checked: false }
+          ]
+        },
+        pertanyaan_verifikasi_ifa: [
+          'Apakah lebih besar omzet dari jasa servis atau penjualan sparepart?',
+          'Berapa rata-rata motor masuk servis per hari?',
+          'Bagaimana perputaran stok oli dan suku cadang dari distributor?'
+        ]
+      },
+      jahit: {
+        kategori: 'Jasa',
+        nama_usaha: 'Jasa Jahit',
+        ringkasan_usaha: 'Usaha jasa permak atau pembuatan pakaian pesanan. Biaya bahan tambahan relatif kecil dan stabil dibanding pendapatan jasa.',
+        kategori_biaya: {
+          hpp_bahan_baku: [
+            { item: 'Benang Jahit & Obras', deskripsi: 'Berbagai warna pemakaian rutin', qty: 20, satuan: 'gulung', harga_satuan: 5000, checked: false },
+            { item: 'Resleting, Kancing & Kain Furing', deskripsi: 'Aksesori permak dan jahit baru', qty: 1, satuan: 'paket', harga_satuan: 250000, checked: false },
+            { item: 'Jarum & Kapur Jahit', deskripsi: 'Alat habis pakai rutin', qty: 1, satuan: 'paket', harga_satuan: 60000, checked: false }
+          ],
+          operasional_energi: [
+            { item: 'Listrik', deskripsi: 'Mesin jahit dinamo, obras, setrika', qty: 1, satuan: 'bulan', harga_satuan: 180000, checked: false },
+            { item: 'Transport Belanja Bahan', deskripsi: 'Belanja kain/aksesori ke pasar', qty: 1, satuan: 'bulan', harga_satuan: 100000, checked: false }
+          ],
+          tenaga_kerja_lainnya: [
+            { item: 'Servis & Minyak Mesin Jahit', deskripsi: 'Perawatan rutin agar tidak macet', qty: 1, satuan: 'bulan', harga_satuan: 100000, checked: false },
+            { item: 'Upah Bantu (Jika Ada)', deskripsi: 'Borongan saat pesanan ramai', qty: 1, satuan: 'bulan', harga_satuan: 0, checked: false }
+          ]
+        },
+        pertanyaan_verifikasi_ifa: [
+          'Apakah mayoritas order adalah permak harian atau jahit baru?',
+          'Berapa lama waktu pengerjaan rata-rata dan apakah memakai sistem DP?',
+          'Kapan musim paling ramai (misal Lebaran atau tahun ajaran baru)?'
         ]
       }
     };
@@ -389,10 +574,11 @@
       nama_usaha: 'Produksi Tempe',
       skala: 'Mikro (Rumahan)',
       periode: 'Bulanan',
-      source: 'fallback',
+      source: 'preset',
       data: null
     };
     let costChart = null;
+    let cooldownTimer = null;
 
     function clonePreset(key) {
       return JSON.parse(JSON.stringify(PRESETS[key]));
@@ -400,8 +586,39 @@
 
     function getFallbackData(kategori) {
       if (kategori === 'Perdagangan') return clonePreset('sembako');
-      if (kategori === 'Jasa') return clonePreset('laundry');
+      if (kategori === 'Jasa') return clonePreset('tambalban');
       return clonePreset('tempe');
+    }
+
+    function buildCacheKey(payload) {
+      const k = (payload.kategori || '').toLowerCase().trim();
+      const n = (payload.nama_usaha || '').toLowerCase().trim().replace(/\s+/g, ' ');
+      const s = (payload.skala || '').toLowerCase().trim();
+      const p = (payload.periode || '').toLowerCase().trim();
+      return `${CACHE_PREFIX}${k}|${n}|${s}|${p}`;
+    }
+
+    function readCache(payload) {
+      try {
+        const raw = localStorage.getItem(buildCacheKey(payload));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (isValidAIPayload(parsed?.data)) return parsed;
+        return null;
+      } catch {
+        return null;
+      }
+    }
+
+    function writeCache(payload, data) {
+      try {
+        localStorage.setItem(buildCacheKey(payload), JSON.stringify({
+          savedAt: new Date().toISOString(),
+          data
+        }));
+      } catch (err) {
+        console.warn('[Cache] Gagal menyimpan localStorage:', err.message);
+      }
     }
 
     function isValidAIPayload(data) {
@@ -415,6 +632,25 @@
       );
     }
 
+    function normalizeItems(data) {
+      Object.keys(CATEGORY_META).forEach((catKey) => {
+        data.kategori_biaya[catKey] = (data.kategori_biaya[catKey] || []).map((item) => ({
+          item: item.item || 'Item Biaya',
+          deskripsi: item.deskripsi || '',
+          qty: Math.max(0, Number(item.qty) || 0),
+          satuan: item.satuan || 'unit',
+          harga_satuan: Math.max(0, Number(item.harga_satuan) || 0),
+          checked: false
+        }));
+      });
+      return data;
+    }
+
+    function getActiveCategoryFromDOM() {
+      const activeBtn = document.querySelector('#category-tabs .cat-btn.bg-emerald-50');
+      return activeBtn ? activeBtn.dataset.category : appState.kategori;
+    }
+
     function showToast(msg) {
       const toast = document.getElementById('toast');
       if (!toast) return;
@@ -424,19 +660,74 @@
       toast._timer = setTimeout(() => toast.classList.add('hidden'), 2800);
     }
 
-    function setOfflineBanner(visible, reasonText = '') {
-      const banner = document.getElementById('offline-banner');
-      const reasonEl = document.getElementById('offline-reason');
-      if (!banner) return;
-      if (visible) {
-        if (reasonEl && reasonText) reasonEl.textContent = reasonText;
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
+    function setSourceBadge(source) {
+      const badge = document.getElementById('source-badge');
+      if (!badge) return;
+      const map = {
+        ai: 'Mode: AI Live (Flash Lite)',
+        cache: 'Mode: Cache Lokal (0 Kuota)',
+        preset: 'Mode: Preset Lokal (0 Kuota)',
+        fallback: 'Mode: Fallback Lokal'
+      };
+      badge.textContent = map[source] || 'Mode: Lokal';
     }
 
-    async function fetchAIAnalysis(payload, timeoutMs = 28000) {
+    function setStatusBanner(type, title, text) {
+      const banner = document.getElementById('status-banner');
+      const titleEl = document.getElementById('status-banner-title');
+      const textEl = document.getElementById('status-banner-text');
+      if (!banner) return;
+
+      if (!type) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const styles = {
+        warning: 'rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 flex items-start gap-3',
+        info: 'rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800 flex items-start gap-3',
+        success: 'rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 flex items-start gap-3'
+      };
+      banner.className = styles[type] || styles.info;
+      titleEl.textContent = title ? `${title} ` : '';
+      textEl.textContent = text || '';
+      banner.classList.remove('hidden');
+    }
+
+    function startCooldown(seconds = COOLDOWN_SECONDS) {
+      const btn = document.getElementById('btn-analyze');
+      const label = document.getElementById('btn-analyze-label');
+      if (!btn || !label) return;
+
+      clearInterval(cooldownTimer);
+      let remaining = seconds;
+      btn.disabled = true;
+      label.textContent = `Tunggu ${remaining} dtk (Anti Double-Click)`;
+
+      cooldownTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(cooldownTimer);
+          btn.disabled = false;
+          label.textContent = 'Analisis Kebutuhan & Pengeluaran';
+        } else {
+          label.textContent = `Tunggu ${remaining} dtk (Anti Double-Click)`;
+        }
+      }, 1000);
+    }
+
+    async function fetchAIAnalysis(payload, { forceRefresh = false, timeoutMs = 28000 } = {}) {
+      // 1. Cek localStorage cache terlebih dahulu (0 token, 0 request!)
+      if (!forceRefresh) {
+        const cached = readCache(payload);
+        if (cached) {
+          return {
+            source: 'cache',
+            data: normalizeItems(JSON.parse(JSON.stringify(cached.data)))
+          };
+        }
+      }
+
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -460,33 +751,31 @@
           throw new Error('AUTH_FAILED');
         }
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        if (!res.ok) {
+          let detail = '';
+          try {
+            const errBody = await res.json();
+            detail = errBody.detail || errBody.error || '';
+          } catch {}
+          throw new Error(`HTTP ${res.status}${detail ? ` — ${detail}` : ''}`);
+        }
 
+        const data = await res.json();
         if (!isValidAIPayload(data)) {
           throw new Error('Format JSON dari AI tidak sesuai skema.');
         }
 
-        Object.keys(CATEGORY_META).forEach((catKey) => {
-          data.kategori_biaya[catKey] = (data.kategori_biaya[catKey] || []).map((item) => ({
-            item: item.item || 'Item Biaya',
-            deskripsi: item.deskripsi || '',
-            qty: Math.max(0, Number(item.qty) || 0),
-            satuan: item.satuan || 'unit',
-            harga_satuan: Math.max(0, Number(item.harga_satuan) || 0),
-            checked: false
-          }));
-        });
-
-        return { source: 'ai', data };
+        const normalized = normalizeItems(data);
+        writeCache(payload, normalized);
+        return { source: 'ai', data: normalized };
       } catch (err) {
         console.warn('[IFA Analyzer] Beralih ke fallback lokal:', err.message);
 
-        let reason = 'Server AI belum tersedia atau merespons error. Menampilkan template estimasi lokal.';
+        let reason = `Server AI belum tersedia (${err.message}). Menampilkan template standar kategori ${payload.kategori}.`;
         if (err.message === 'AUTH_FAILED') {
-          reason = 'Kode akses tim (TEAM_ACCESS_CODE) salah atau belum diisi. Menampilkan template estimasi lokal.';
+          reason = 'Kode akses tim (TEAM_ACCESS_CODE) salah atau kosong. Menampilkan template standar lokal.';
         } else if (err.name === 'AbortError') {
-          reason = 'Koneksi ke server AI timeout (>15 detik). Menampilkan template estimasi lokal.';
+          reason = `Koneksi ke server AI timeout (>${timeoutMs / 1000} detik). Menampilkan template standar kategori ${payload.kategori}.`;
         }
 
         return { source: 'fallback', reason, data: getFallbackData(payload.kategori) };
@@ -564,20 +853,12 @@
 
       container.innerHTML = html;
 
-      const summaryEl = document.getElementById('business-summary');
-      const questionsEl = document.getElementById('ifa-questions-list');
-      const printMetaEl = document.getElementById('print-meta');
-      const periodeLabelEl = document.getElementById('kpi-periode-label');
-
-      if (summaryEl) summaryEl.textContent = appState.data.ringkasan_usaha || '';
-      if (periodeLabelEl) periodeLabelEl.textContent = `Periode: ${appState.periode}`;
-      if (printMetaEl) {
-        printMetaEl.textContent = `Usaha: ${appState.nama_usaha} (${appState.kategori}) | Skala: ${appState.skala} | Periode: ${appState.periode}`;
-      }
-      if (questionsEl) {
-        const qs = appState.data.pertanyaan_verifikasi_ifa || [];
-        questionsEl.innerHTML = qs.map((q) => `<li>${escapeHtml(q)}</li>`).join('');
-      }
+      document.getElementById('business-summary').textContent = appState.data.ringkasan_usaha || '';
+      document.getElementById('kpi-periode-label').textContent = `Periode: ${appState.periode}`;
+      document.getElementById('print-meta').textContent =
+        `Usaha: ${appState.nama_usaha} (${appState.kategori}) | Skala: ${appState.skala} | Periode: ${appState.periode}`;
+      document.getElementById('ifa-questions-list').innerHTML =
+        (appState.data.pertanyaan_verifikasi_ifa || []).map((q) => `<li>${escapeHtml(q)}</li>`).join('');
 
       updateSummaryAndChart();
     }
@@ -601,15 +882,10 @@
       const otherPct = grandTotal > 0 ? 100 - hppPct : 0;
       const progressPct = totalItems > 0 ? Math.round((checkedItems / totalItems) * 100) : 0;
 
-      const elTotal = document.getElementById('kpi-total');
-      const elRatio = document.getElementById('kpi-hpp-ratio');
-      const elProgress = document.getElementById('kpi-progress-text');
-      const elProgressBar = document.getElementById('kpi-progress-bar');
-
-      if (elTotal) elTotal.textContent = formatRp(grandTotal);
-      if (elRatio) elRatio.textContent = `${hppPct}% HPP / ${otherPct}% OPEX & Lainnya`;
-      if (elProgress) elProgress.textContent = `${progressPct}% (${checkedItems}/${totalItems})`;
-      if (elProgressBar) elProgressBar.style.width = `${progressPct}%`;
+      document.getElementById('kpi-total').textContent = formatRp(grandTotal);
+      document.getElementById('kpi-hpp-ratio').textContent = `${hppPct}% HPP / ${otherPct}% OPEX & Lainnya`;
+      document.getElementById('kpi-progress-text').textContent = `${progressPct}% (${checkedItems}/${totalItems})`;
+      document.getElementById('kpi-progress-bar').style.width = `${progressPct}%`;
 
       const chartData = [totals.hpp_bahan_baku, totals.operasional_energi, totals.tenaga_kerja_lainnya];
       const ctx = document.getElementById('cost-donut-chart');
@@ -632,15 +908,8 @@
             maintainAspectRatio: false,
             cutout: '62%',
             plugins: {
-              legend: {
-                position: 'bottom',
-                labels: { boxWidth: 12, font: { size: 12 } }
-              },
-              tooltip: {
-                callbacks: {
-                  label: (context) => `${context.label}: ${formatRp(context.raw)}`
-                }
-              }
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 12 } } },
+              tooltip: { callbacks: { label: (context) => `${context.label}: ${formatRp(context.raw)}` } }
             }
           }
         });
@@ -650,23 +919,68 @@
       }
     }
 
+    async function runAnalysis(forceRefresh = false) {
+      appState.kategori = getActiveCategoryFromDOM();
+      appState.nama_usaha = document.getElementById('input-nama-usaha').value.trim() || 'Usaha UMKM';
+      appState.skala = document.getElementById('input-skala').value;
+      appState.periode = document.getElementById('input-periode').value;
+
+      const skeleton = document.getElementById('ai-loading-skeleton');
+      const resultWrap = document.getElementById('result-wrapper');
+      const btnSubmit = document.getElementById('btn-analyze');
+      const btnRefresh = document.getElementById('btn-force-refresh');
+      const label = document.getElementById('btn-analyze-label');
+
+      btnSubmit.disabled = true;
+      label.textContent = forceRefresh ? 'Memuat ulang dari AI...' : 'Menganalisis...';
+      skeleton.classList.remove('hidden');
+      resultWrap.classList.add('hidden');
+
+      const result = await fetchAIAnalysis({
+        kategori: appState.kategori,
+        nama_usaha: appState.nama_usaha,
+        skala: appState.skala,
+        periode: appState.periode
+      }, { forceRefresh });
+
+      appState.source = result.source;
+      appState.data = result.data;
+
+      skeleton.classList.add('hidden');
+      resultWrap.classList.remove('hidden');
+      setSourceBadge(result.source);
+
+      if (result.source === 'cache') {
+        setStatusBanner('info', 'Dimuat dari Cache Browser (0 Kuota API):',
+          'Hasil analisis usaha ini sudah tersimpan di perangkat Anda. Klik "Refresh AI" jika butuh estimasi baru.');
+        btnRefresh.classList.remove('hidden');
+        btnSubmit.disabled = false;
+        label.textContent = 'Analisis Kebutuhan & Pengeluaran';
+      } else if (result.source === 'ai') {
+        setStatusBanner('success', 'Analisis AI Live Berhasil:',
+          'Data dihemat ke cache lokal browser agar pemakaian berikutnya tidak memakan kuota API.');
+        btnRefresh.classList.remove('hidden');
+        startCooldown(COOLDOWN_SECONDS);
+      } else {
+        setStatusBanner('warning', 'Mode Offline / Fallback Lokal:', result.reason);
+        btnRefresh.classList.remove('hidden');
+        startCooldown(4);
+      }
+
+      renderItems();
+    }
+
     const costContainer = document.getElementById('cost-list-container');
 
     costContainer?.addEventListener('input', (e) => {
       const field = e.target.dataset.field;
       if (field !== 'qty' && field !== 'harga_satuan') return;
-
       const row = e.target.closest('[data-cat][data-idx]');
       if (!row) return;
-
       const { cat, idx } = row.dataset;
       const item = appState.data.kategori_biaya[cat][Number(idx)];
       item[field] = Math.max(0, Number(e.target.value) || 0);
-
-      const subtotalEl = row.querySelector('[data-role="subtotal"]');
-      if (subtotalEl) {
-        subtotalEl.textContent = formatRp(item.qty * item.harga_satuan);
-      }
+      row.querySelector('[data-role="subtotal"]').textContent = formatRp(item.qty * item.harga_satuan);
       updateSummaryAndChart();
     });
 
@@ -674,7 +988,6 @@
       if (e.target.dataset.field !== 'checked') return;
       const row = e.target.closest('[data-cat][data-idx]');
       if (!row) return;
-
       const { cat, idx } = row.dataset;
       appState.data.kategori_biaya[cat][Number(idx)].checked = e.target.checked;
       updateSummaryAndChart();
@@ -683,17 +996,14 @@
     costContainer?.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
-
       const action = btn.dataset.action;
 
       if (action === 'add-item') {
         const cat = btn.dataset.cat;
         if (!cat || !appState.data?.kategori_biaya?.[cat]) return;
-
         const nama = prompt('Nama item pengeluaran baru:');
         if (!nama || !nama.trim()) return;
         const satuan = prompt('Satuan (misal: kg, tabung, liter, bulan):', 'unit') || 'unit';
-
         appState.data.kategori_biaya[cat].push({
           item: nama.trim(),
           deskripsi: 'Tambahan hasil survei lapangan IFA',
@@ -709,7 +1019,6 @@
       if (action === 'delete-item') {
         const row = btn.closest('[data-cat][data-idx]');
         if (!row) return;
-
         const { cat, idx } = row.dataset;
         appState.data.kategori_biaya[cat].splice(Number(idx), 1);
         renderItems();
@@ -739,12 +1048,15 @@
         const preset = clonePreset(key);
         appState.kategori = preset.kategori;
         appState.nama_usaha = preset.nama_usaha;
+        appState.source = 'preset';
         appState.data = preset;
         document.getElementById('input-nama-usaha').value = preset.nama_usaha;
         updateCategoryTabsUI(preset.kategori);
-        setOfflineBanner(false);
+        setSourceBadge('preset');
+        setStatusBanner(null);
+        document.getElementById('btn-force-refresh').classList.add('hidden');
         renderItems();
-        showToast(`Preset "${preset.nama_usaha}" dimuat`);
+        showToast(`Preset "${preset.nama_usaha}" dimuat (0 kuota API)`);
       });
     });
 
@@ -759,41 +1071,13 @@
       eyeClosed?.classList.toggle('hidden', !isPassword);
     });
 
-    document.getElementById('analyze-form')?.addEventListener('submit', async (e) => {
+    document.getElementById('analyze-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      appState.nama_usaha = document.getElementById('input-nama-usaha').value.trim() || 'Usaha UMKM';
-      appState.skala = document.getElementById('input-skala').value;
-      appState.periode = document.getElementById('input-periode').value;
+      runAnalysis(false);
+    });
 
-      const skeleton = document.getElementById('ai-loading-skeleton');
-      const resultWrap = document.getElementById('result-wrapper');
-      const btnSubmit = document.getElementById('btn-analyze');
-
-      btnSubmit.disabled = true;
-      skeleton.classList.remove('hidden');
-      resultWrap.classList.add('hidden');
-
-      const result = await fetchAIAnalysis({
-        kategori: appState.kategori,
-        nama_usaha: appState.nama_usaha,
-        skala: appState.skala,
-        periode: appState.periode
-      });
-
-      appState.source = result.source;
-      appState.data = result.data;
-
-      skeleton.classList.add('hidden');
-      resultWrap.classList.remove('hidden');
-      btnSubmit.disabled = false;
-
-      if (result.source === 'fallback') {
-        setOfflineBanner(true, result.reason);
-      } else {
-        setOfflineBanner(false);
-      }
-
-      renderItems();
+    document.getElementById('btn-force-refresh')?.addEventListener('click', () => {
+      runAnalysis(true);
     });
 
     document.getElementById('btn-export-csv')?.addEventListener('click', () => {
@@ -803,13 +1087,7 @@
         (appState.data.kategori_biaya[catKey] || []).forEach((it) => {
           const sub = (Number(it.qty) || 0) * (Number(it.harga_satuan) || 0);
           rows.push([
-            meta.label,
-            it.item,
-            it.deskripsi || '',
-            it.qty,
-            it.satuan,
-            it.harga_satuan,
-            sub,
+            meta.label, it.item, it.deskripsi || '', it.qty, it.satuan, it.harga_satuan, sub,
             it.checked ? 'Terverifikasi' : 'Belum Dicek'
           ]);
         });
@@ -860,6 +1138,7 @@
       const codeInput = document.getElementById('input-team-code');
       if (savedCode && codeInput) codeInput.value = savedCode;
       appState.data = clonePreset('tempe');
+      setSourceBadge('preset');
       renderItems();
     });
   </script>
