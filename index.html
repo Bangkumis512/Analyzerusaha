@@ -436,7 +436,7 @@
       }
     }
 
-    async function fetchAIAnalysis(payload, timeoutMs = 15000) {
+    async function fetchAIAnalysis(payload, timeoutMs = 28000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
 
