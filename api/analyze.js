@@ -40,7 +40,7 @@ Jawab HANYA JSON valid tanpa markdown fence dengan skema:
   "pertanyaan_verifikasi_ifa": ["string", "string", "string"]
 }`;
 
-  const models = ["gemini-helium", "gemini-3.5-flash-lite"];
+  const models = ["gemini-3.5-flash-lite", "gemini-helium"];
 
   for (const model of models) {
     try {
@@ -62,5 +62,8 @@ Jawab HANYA JSON valid tanpa markdown fence dengan skema:
     }
   }
 
-  return res.status(503).json({ error: "Semua model sedang sibuk, gunakan fallback lokal." });
+  return res.status(503).json({
+  error: "Semua model gagal merespons.",
+  detail: lastError
+});
 }
