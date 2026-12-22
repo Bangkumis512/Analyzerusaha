@@ -1,7 +1,7 @@
 {
   "name": "ifa-cost-analyzer",
-  "version": "1.1.0",
-  "description": "Aplikasi AI Checklist & Verifikasi Biaya Usaha UMKM (Optimasi Kuota 80 User Aktif)",
+  "version": "1.2.0",
+  "description": "Aplikasi AI Checklist & Verifikasi Biaya Usaha UMKM (Security Hardened + Kuota Optimized)",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"

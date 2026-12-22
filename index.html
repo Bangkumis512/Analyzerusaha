@@ -116,7 +116,7 @@
           <label for="input-nama-usaha" class="block text-xs font-medium text-slate-600 mb-1">
             Nama / Jenis Usaha Spesifik
           </label>
-          <input id="input-nama-usaha" type="text" required value="Produksi Tempe"
+          <input id="input-nama-usaha" type="text" required maxlength="100" value="Produksi Tempe"
             placeholder="Contoh: Produksi Tempe, Tambal Ban, Warung Kopi"
             class="w-full min-h-[44px] px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
         </div>
@@ -166,6 +166,13 @@
               </svg>
             </button>
           </div>
+        </div>
+
+        <!-- Banner Kepatuhan Data Pribadi (UU PDP) -->
+        <div class="sm:col-span-12">
+          <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 leading-relaxed">
+            <strong>Peringatan Data (UU PDP):</strong> Jangan masukkan data pribadi nasabah (NIK, nama lengkap sesuai KTP, atau nomor rekening). Cukup isi jenis &amp; skala usaha.
+          </p>
         </div>
 
         <div class="sm:col-span-12 pt-1 flex flex-wrap items-center gap-2">
@@ -272,7 +279,7 @@
   </div>
 
   <script>
-    const CACHE_PREFIX = 'ifa_cache_v2:';
+    const CACHE_PREFIX = 'ifa_cache_v3:';
     const COOLDOWN_SECONDS = 8;
 
     const rupiahFormatter = new Intl.NumberFormat('id-ID', {
@@ -283,14 +290,31 @@
 
     const formatRp = (val) => rupiahFormatter.format(Math.max(0, Number(val) || 0));
 
+    // Security Helper 1: Escape HTML untuk mencegah XSS
     const escapeHtml = (str = '') =>
-      String(str).replace(/[&<>"']/g, (m) => ({
+      String(str ?? '').replace(/[&<>"']/g, (m) => ({
         '&': '&amp;',
         '<': '&lt;',
         '>': '&gt;',
         '"': '&quot;',
         "'": '&#39;'
       }[m]));
+
+    // Security Helper 2: Sanitasi sel CSV untuk mencegah Formula Injection di Excel
+    const sanitizeCsvCell = (val) => {
+      let s = String(val ?? '');
+      if (/^[=+\-@\t\r]/.test(s)) {
+        s = "'" + s;
+      }
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+
+    // Security Helper 3: Manajemen sesi kode akses di sessionStorage
+    const saveAccessCode = (code) => {
+      const clean = String(code || '').trim();
+      if (clean) sessionStorage.setItem('ifa_team_code', clean);
+    };
+    const getAccessCode = () => sessionStorage.getItem('ifa_team_code') || '';
 
     const CATEGORY_META = {
       hpp_bahan_baku: {
@@ -635,10 +659,10 @@
     function normalizeItems(data) {
       Object.keys(CATEGORY_META).forEach((catKey) => {
         data.kategori_biaya[catKey] = (data.kategori_biaya[catKey] || []).map((item) => ({
-          item: item.item || 'Item Biaya',
-          deskripsi: item.deskripsi || '',
+          item: String(item.item || 'Item Biaya').slice(0, 120),
+          deskripsi: String(item.deskripsi || '').slice(0, 200),
           qty: Math.max(0, Number(item.qty) || 0),
-          satuan: item.satuan || 'unit',
+          satuan: String(item.satuan || 'unit').slice(0, 40),
           harga_satuan: Math.max(0, Number(item.harga_satuan) || 0),
           checked: false
         }));
@@ -664,7 +688,7 @@
       const badge = document.getElementById('source-badge');
       if (!badge) return;
       const map = {
-        ai: 'Mode: AI Live (Flash Lite)',
+        ai: 'Mode: AI Live (Secured)',
         cache: 'Mode: Cache Lokal (0 Kuota)',
         preset: 'Mode: Preset Lokal (0 Kuota)',
         fallback: 'Mode: Fallback Lokal'
@@ -733,7 +757,7 @@
 
       const codeInput = document.getElementById('input-team-code');
       const teamCode = (codeInput?.value || '').trim();
-      if (teamCode) sessionStorage.setItem('ifa_team_code', teamCode);
+      if (teamCode) saveAccessCode(teamCode);
 
       try {
         const res = await fetch('/api/analyze', {
@@ -751,29 +775,33 @@
           throw new Error('AUTH_FAILED');
         }
 
+        if (res.status === 429) {
+          throw new Error('RATE_LIMITED');
+        }
+
         if (!res.ok) {
-          let detail = '';
+          let errMsg = 'Layanan AI sedang sibuk.';
           try {
             const errBody = await res.json();
-            detail = errBody.detail || errBody.error || '';
+            if (errBody?.error) errMsg = errBody.error;
           } catch {}
-          throw new Error(`HTTP ${res.status}${detail ? ` — ${detail}` : ''}`);
+          throw new Error(errMsg);
         }
 
         const data = await res.json();
         if (!isValidAIPayload(data)) {
-          throw new Error('Format JSON dari AI tidak sesuai skema.');
+          throw new Error('Format data dari server tidak sesuai.');
         }
 
         const normalized = normalizeItems(data);
         writeCache(payload, normalized);
         return { source: 'ai', data: normalized };
       } catch (err) {
-        console.warn('[IFA Analyzer] Beralih ke fallback lokal:', err.message);
-
-        let reason = `Server AI belum tersedia (${err.message}). Menampilkan template standar kategori ${payload.kategori}.`;
+        let reason = `${err.message} Menampilkan template standar kategori ${payload.kategori}.`;
         if (err.message === 'AUTH_FAILED') {
-          reason = 'Kode akses tim (TEAM_ACCESS_CODE) salah atau kosong. Menampilkan template standar lokal.';
+          reason = 'Kode akses tim tidak valid atau kosong. Menampilkan template standar lokal.';
+        } else if (err.message === 'RATE_LIMITED') {
+          reason = 'Terlalu banyak permintaan dalam 1 menit. Tunggu sebentar sebelum mencoba lagi.';
         } else if (err.name === 'AbortError') {
           reason = `Koneksi ke server AI timeout (>${timeoutMs / 1000} detik). Menampilkan template standar kategori ${payload.kategori}.`;
         }
@@ -921,7 +949,7 @@
 
     async function runAnalysis(forceRefresh = false) {
       appState.kategori = getActiveCategoryFromDOM();
-      appState.nama_usaha = document.getElementById('input-nama-usaha').value.trim() || 'Usaha UMKM';
+      appState.nama_usaha = document.getElementById('input-nama-usaha').value.trim().slice(0, 100) || 'Usaha UMKM';
       appState.skala = document.getElementById('input-skala').value;
       appState.periode = document.getElementById('input-periode').value;
 
@@ -958,7 +986,7 @@
         label.textContent = 'Analisis Kebutuhan & Pengeluaran';
       } else if (result.source === 'ai') {
         setStatusBanner('success', 'Analisis AI Live Berhasil:',
-          'Data dihemat ke cache lokal browser agar pemakaian berikutnya tidak memakan kuota API.');
+          'Data disimpan ke cache lokal browser agar pemakaian berikutnya tidak memakan kuota API.');
         btnRefresh.classList.remove('hidden');
         startCooldown(COOLDOWN_SECONDS);
       } else {
@@ -1005,10 +1033,10 @@
         if (!nama || !nama.trim()) return;
         const satuan = prompt('Satuan (misal: kg, tabung, liter, bulan):', 'unit') || 'unit';
         appState.data.kategori_biaya[cat].push({
-          item: nama.trim(),
+          item: nama.trim().slice(0, 100),
           deskripsi: 'Tambahan hasil survei lapangan IFA',
           qty: 1,
-          satuan: satuan.trim(),
+          satuan: satuan.trim().slice(0, 30),
           harga_satuan: 0,
           checked: false
         });
@@ -1093,15 +1121,16 @@
         });
       });
 
-      const csvContent = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      // Menggunakan sanitizeCsvCell untuk mencegah Formula Injection di Excel
+      const csvContent = rows.map((r) => r.map((v) => sanitizeCsvCell(v)).join(',')).join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `IFA_Analisis_${appState.nama_usaha.replace(/\s+/g, '_')}.csv`;
+      a.download = `IFA_Analisis_${appState.nama_usaha.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('File CSV berhasil diunduh');
+      showToast('File CSV aman berhasil diunduh');
     });
 
     document.getElementById('btn-copy-summary')?.addEventListener('click', async () => {
@@ -1134,7 +1163,7 @@
     document.getElementById('btn-print')?.addEventListener('click', () => window.print());
 
     window.addEventListener('DOMContentLoaded', () => {
-      const savedCode = sessionStorage.getItem('ifa_team_code');
+      const savedCode = getAccessCode();
       const codeInput = document.getElementById('input-team-code');
       if (savedCode && codeInput) codeInput.value = savedCode;
       appState.data = clonePreset('tempe');
