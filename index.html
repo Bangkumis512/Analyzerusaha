@@ -8,6 +8,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS (XLSX) CDN untuk Export Excel .xlsx -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     body {
@@ -238,7 +240,7 @@
       <div class="flex flex-wrap gap-2 no-print">
         <button type="button" id="btn-export-csv"
           class="min-h-[44px] px-4 py-2 text-xs sm:text-sm font-medium bg-white border border-slate-300 rounded-xl text-slate-700 hover:bg-slate-50 transition">
-          Export CSV / Excel
+          Export Excel (.xlsx)
         </button>
         <button type="button" id="btn-copy-summary"
           class="min-h-[44px] px-4 py-2 text-xs sm:text-sm font-medium bg-white border border-slate-300 rounded-xl text-slate-700 hover:bg-slate-50 transition">
@@ -942,7 +944,7 @@
 
           chart.getDatasetMeta(0).data.forEach((arc, i) => {
             const pct = Math.round((dataset.data[i] / total) * 100);
-            if (pct < 5) return; // Sembunyikan jika irisan terlalu kecil (<5%) agar tidak menumpuk
+            if (pct < 5) return; // Sembunyikan jika irisan terlalu kecil (<5%)
             const pos = arc.tooltipPosition();
             ctx.fillText(`${pct}%`, pos.x, pos.y);
           });
@@ -985,6 +987,7 @@
         costChart.data.datasets[0].data = chartData;
         costChart.update('none');
       }
+    }
 
     async function runAnalysis(forceRefresh = false) {
       appState.kategori = getActiveCategoryFromDOM();
@@ -1147,29 +1150,101 @@
       runAnalysis(true);
     });
 
+    // Sanitasi nilai teks Excel untuk mencegah Formula Injection
+    const sanitizeExcelText = (val) => {
+      const s = String(val ?? '');
+      return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+    };
+
     document.getElementById('btn-export-csv')?.addEventListener('click', () => {
       if (!appState.data) return;
-      const rows = [['Kategori', 'Item', 'Deskripsi', 'Qty', 'Satuan', 'Harga Satuan', 'Subtotal', 'Status Cek']];
+
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat. Periksa koneksi internet.');
+        return;
+      }
+
+      const rows = [
+        ['IFA Cost Analyzer — Laporan Analisis Biaya Usaha'],
+        ['Nama Usaha', sanitizeExcelText(appState.nama_usaha)],
+        ['Kategori', sanitizeExcelText(appState.kategori)],
+        ['Skala Usaha', sanitizeExcelText(appState.skala)],
+        ['Periode', sanitizeExcelText(appState.periode)],
+        [],
+        ['Kategori Biaya', 'Item', 'Deskripsi', 'Qty', 'Satuan', 'Harga Satuan (Rp)', 'Subtotal (Rp)', 'Status Cek']
+      ];
+
+      let grandTotal = 0;
+      const firstDataRow = 8; // 1-indexed Excel row where items begin
+      let currentRow = firstDataRow;
+
       Object.entries(CATEGORY_META).forEach(([catKey, meta]) => {
         (appState.data.kategori_biaya[catKey] || []).forEach((it) => {
-          const sub = (Number(it.qty) || 0) * (Number(it.harga_satuan) || 0);
+          const qty = Math.max(0, Number(it.qty) || 0);
+          const harga = Math.max(0, Number(it.harga_satuan) || 0);
+          const sub = qty * harga;
+          grandTotal += sub;
           rows.push([
-            meta.label, it.item, it.deskripsi || '', it.qty, it.satuan, it.harga_satuan, sub,
+            sanitizeExcelText(meta.label),
+            sanitizeExcelText(it.item),
+            sanitizeExcelText(it.deskripsi || ''),
+            qty,
+            sanitizeExcelText(it.satuan),
+            harga,
+            { t: 'n', f: `D${currentRow}*F${currentRow}`, v: sub },
             it.checked ? 'Terverifikasi' : 'Belum Dicek'
           ]);
+          currentRow += 1;
         });
       });
 
-      // Menggunakan sanitizeCsvCell untuk mencegah Formula Injection di Excel
-      const csvContent = rows.map((r) => r.map((v) => sanitizeCsvCell(v)).join(',')).join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `IFA_Analisis_${appState.nama_usaha.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('File CSV aman berhasil diunduh');
+      const lastDataRow = currentRow - 1;
+      rows.push([
+        '', '', '', '', '', 'TOTAL ESTIMASI',
+        { t: 'n', f: `SUM(G${firstDataRow}:G${lastDataRow})`, v: grandTotal },
+        ''
+      ]);
+
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = [
+        { wch: 36 }, // Kategori Biaya
+        { wch: 28 }, // Item
+        { wch: 36 }, // Deskripsi
+        { wch: 10 }, // Qty
+        { wch: 14 }, // Satuan
+        { wch: 20 }, // Harga Satuan
+        { wch: 20 }, // Subtotal
+        { wch: 16 }  // Status Cek
+      ];
+
+      // Format angka Rupiah untuk kolom Harga Satuan (F) dan Subtotal (G)
+      for (let r = firstDataRow - 1; r <= lastDataRow; r++) {
+        const fCell = ws[XLSX.utils.encode_cell({ r, c: 5 })];
+        const gCell = ws[XLSX.utils.encode_cell({ r, c: 6 })];
+        if (fCell && typeof fCell.v === 'number') fCell.z = '#,##0';
+        if (gCell && typeof gCell.v === 'number') gCell.z = '#,##0';
+      }
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Analisis Biaya');
+
+      // Sheet kedua: Pertanyaan Verifikasi IFA
+      const qRows = [
+        ['Ringkasan Karakteristik Usaha'],
+        [sanitizeExcelText(appState.data.ringkasan_usaha || '')],
+        [],
+        ['No', 'Pertanyaan Verifikasi Wajib IFA']
+      ];
+      (appState.data.pertanyaan_verifikasi_ifa || []).forEach((q, idx) => {
+        qRows.push([idx + 1, sanitizeExcelText(q)]);
+      });
+      const wsQ = XLSX.utils.aoa_to_sheet(qRows);
+      wsQ['!cols'] = [{ wch: 6 }, { wch: 75 }];
+      XLSX.utils.book_append_sheet(wb, wsQ, 'Verifikasi IFA');
+
+      const safeName = appState.nama_usaha.replace(/[^a-zA-Z0-9_-]/g, '_') || 'Usaha';
+      XLSX.writeFile(wb, `IFA_Analisis_${safeName}.xlsx`);
+      showToast('File Excel (.xlsx) berhasil diunduh');
     });
 
     document.getElementById('btn-copy-summary')?.addEventListener('click', async () => {
